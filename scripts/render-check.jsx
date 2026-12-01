@@ -260,10 +260,10 @@ await check('DotShader theme-aware colours', () => {
   return src;
 });
 
-// ── The Last.fm API key must never reach the client bundle.
-// Vite inlines any VITE_-prefixed env var into the build, so a key read via
-// import.meta.env.VITE_LASTFM_API_KEY ships in plaintext even when unused.
-await check('no API key in built bundle', () => {
+// ── Secrets must never reach the client bundle.
+// Vite inlines any VITE_-prefixed env var into the build, so a secret read via
+// import.meta.env.* would ship in plaintext even when unused.
+await check('no secret env in client source', () => {
   const clientDir = new URL('../src/', import.meta.url);
   const offenders = [];
   const walk = (dir) => {
@@ -282,10 +282,10 @@ await check('no API key in built bundle', () => {
   if (offenders.length) {
     throw new Error(`reads a secret from import.meta.env: ${offenders.join(', ')}`);
   }
-  // The client must not call Last.fm directly either.
-  const lastfm = readFileSync(new URL('../src/utils/lastfm.js', import.meta.url), 'utf8');
-  if (lastfm.includes('ws.audioscrobbler.com')) {
-    throw new Error('src/utils/lastfm.js calls Last.fm directly — go through /api/nowplaying');
+  // The client must not call music providers directly.
+  const musicUtil = readFileSync(new URL('../src/utils/lastfm.js', import.meta.url), 'utf8');
+  if (musicUtil.includes('ws.audioscrobbler.com') || musicUtil.includes('api.listenbrainz.org')) {
+    throw new Error('src/utils/lastfm.js calls a music provider directly — go through /api/nowplaying');
   }
   return 'ok';
 });

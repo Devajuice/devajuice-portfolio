@@ -1,6 +1,6 @@
 # Devajith Portfolio
 
-A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. It features a dark-first refined aesthetic, Geist typography, light/dark theme switching, real routes, live Last.fm now-playing, a GitHub contributions heatmap, and data-driven content.
+A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. It features a dark-first refined aesthetic, Geist typography, light/dark theme switching, real routes, live ListenBrainz now-playing, a GitHub contributions heatmap, and data-driven content.
 
 ## Features
 
@@ -9,7 +9,7 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 - **Light/Dark theme** — Theme toggle with persisted preference, early theme bootstrap in `index.html`, and smooth theme transitions.
 - **Typography system** — Geist Variable for body/headings and Geist Mono for labels, technical details, and UI accents.
 - **Pill navigation** — Animated active pill navigation on desktop, with an accessible responsive mobile menu.
-- **Live Now Playing** — Last.fm current/recent track via `/api/nowplaying` proxy (server-side key), with loading/error states and a YouTube Music search link.
+- **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with loading/error states and a YouTube Music search link.
 - **GitHub contributions** — Home page heatmap showing the current year’s GitHub contributions (auto-updates as the year changes).
 - **Data-driven content** — Profile, about, experience, grouped tech stack, quotes, and projects live in `src/data/`.
 - **Motion & accessibility** — Subtle reveal animations, reduced-motion support, skip link, focus styles, semantic landmarks, and keyboard-friendly navigation.
@@ -24,7 +24,7 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 - [Framer Motion](https://www.framer.com/motion/)
 - [Rune Icons](https://www.runeicons.com/)
 - [react-helmet-async](https://github.com/staylor/react-helmet-async)
-- [Last.fm API](https://www.last.fm/api) (proxied server-side)
+- [ListenBrainz API](https://listenbrainz.readthedocs.io/en/latest/users/api/index.html) (public, no API key required)
 - [Vercel](https://vercel.com/) for hosting/serverless API
 
 ## Project Structure
@@ -32,7 +32,7 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 ```text
 .
 ├── api/
-│   └── nowplaying.js          # Vercel serverless Last.fm proxy
+│   └── nowplaying.js          # Vercel serverless ListenBrainz proxy
 ├── public/
 │   ├── assets/                # Images, icons, resume, static files
 │   ├── manifest.json
@@ -44,7 +44,7 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 │   ├── hooks/                 # Theme, now playing, timezone hooks
 │   ├── lib/                   # Utilities and motion tokens
 │   ├── pages/                 # Route pages (Home, About, Projects)
-│   ├── utils/                 # Last.fm/audio helpers
+│   ├── utils/                 # Music/audio helpers
 │   ├── App.jsx                # Routes/app shell wiring
 │   ├── index.css              # Theme tokens and global styles
 │   └── main.jsx               # App entry
@@ -70,15 +70,7 @@ npm install
 
 ### Environment variables
 
-Create a `.env` file for local development:
-
-```env
-LASTFM_API_KEY=your_lastfm_api_key_here
-```
-
-Get a key from [Last.fm API](https://www.last.fm/api/account/create).
-
-Do **not** use `VITE_LASTFM_API_KEY`; Vite would expose `VITE_` variables to the client bundle.
+No API key is required for the ListenBrainz now-playing feature. The ListenBrainz username is configured in `api/nowplaying.js` and `vite.config.js`.
 
 ### Run locally
 
@@ -129,14 +121,13 @@ The Experience section appears automatically when the array has entries.
 
 1. Push the repo to GitHub.
 2. Import the project in Vercel.
-3. Add `LASTFM_API_KEY` in Vercel Environment Variables.
-4. Deploy.
+3. Deploy.
 
 `vercel.json` includes SPA rewrites so `/about` and `/projects` work on refresh/direct load.
 
 ## Notes
 
-- The browser calls `/api/nowplaying`; the Last.fm key stays server-side.
+- The browser calls `/api/nowplaying`, which fetches public ListenBrainz data server-side.
 - GitHub contributions are fetched client-side from the public GitHub contributions API and show the current year automatically.
 - `backup/pre-remake/` contains a local backup from before the remake and is gitignored.
 

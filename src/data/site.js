@@ -13,7 +13,7 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/devajith-jijush-5741ab39b/',
   instagram: 'https://instagram.com/devajuice',
   siteUrl: 'https://devajuice.com',
-  lastfmUser: 'Devajuice',
+  listenbrainzUser: 'Devajuice',
 };
 
 export const about = {

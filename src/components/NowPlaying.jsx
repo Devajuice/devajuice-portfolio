@@ -109,7 +109,11 @@ export default function NowPlaying({ music }) {
   }, [hasDropdown, open]);
 
   return (
-    <section aria-label="Now playing" className="card p-4 sm:p-5" ref={rootRef}>
+    <section
+      aria-label="Now playing"
+      className={`card p-4 transition-colors duration-300 sm:p-5 ${track?.isLive ? '!border-live/40 !bg-live/[0.08]' : ''}`}
+      ref={rootRef}
+    >
       <div className="flex items-center gap-4">
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-hover">
           {track?.art ? (
@@ -153,7 +157,7 @@ export default function NowPlaying({ music }) {
             </p>
           )}
           <p className="truncate font-mono text-[12px] text-text-muted">
-            {track ? track.artist : loading ? 'Connecting to Last.fm' : 'Check back later'}
+            {track ? track.artist : loading ? 'Loading music...' : 'Check back later'}
           </p>
         </div>
 

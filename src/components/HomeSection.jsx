@@ -34,7 +34,7 @@ function NowPlayingPill({ musicData }) {
     );
   }
 
-  // The Last.fm poll can fail (offline, rate limited, missing API key) or
+  // The music poll can fail (offline, rate limited, or service unavailable) or
   // return no scrobbles at all. Fall back to an explicit state instead of
   // rendering an empty "Last Played" pill with no track name.
   if (hasFailed || !hasTrack) {

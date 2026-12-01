@@ -76,7 +76,7 @@ function MusicCard({ musicData }) {
           )}
           <div className="min-w-0 flex-1">
             <h4 className="flex items-center gap-2 text-base font-semibold text-text-primary">
-              <span className="truncate">{hasTrack ? musicData.name : 'Connect your Last.fm'}</span>
+              <span className="truncate">{hasTrack ? musicData.name : 'No recent track'}</span>
               {hasTrack && <LiveBadge live={isLive} />}
             </h4>
             <p className="mt-0.5 truncate text-sm text-text-muted">
