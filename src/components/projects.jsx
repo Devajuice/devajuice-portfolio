@@ -1,6 +1,6 @@
 export const PROJECTS = [
   {
-    href: 'https://flixet.vercel.app',
+    href: 'https://flixet.devajuice.com',
     icon: 'fa-circle-play',
     title: 'Flixet',
     desc: 'Streaming platform for movies and TV shows with a modern UI and responsive design.',

@@ -5,7 +5,7 @@ export const projects = [
     description:
       'Streaming platform for movies and TV shows with a modern UI and responsive design.',
     type: 'Personal project',
-    href: 'https://flixet.vercel.app',
+    href: 'https://flixet.devajuice.com',
     repo: '',
     image: '',
     tags: ['HTML', 'CSS', 'JavaScript', 'React', 'TMDB API'],
