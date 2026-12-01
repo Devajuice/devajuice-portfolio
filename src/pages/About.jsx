@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Send, ArrowDownToLine, MapPin, ChevronDown } from 'runeicons-react';
-import { GithubIcon, LinkedinIcon, InstagramIcon } from '../components/BrandIcons';
+import { GithubIcon, LinkedinIcon, InstagramIcon, LastfmIcon, LibreFmIcon, ListenBrainzIcon } from '../components/BrandIcons';
 import { profile, about, experiences } from '../data/site';
 import Reveal from '../components/Reveal';
 
@@ -153,6 +153,9 @@ export default function About() {
             <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><GithubIcon className="h-4 w-4" /> GitHub</a>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><LinkedinIcon className="h-4 w-4" /> LinkedIn</a>
             <a href={profile.instagram} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><InstagramIcon className="h-4 w-4" /> Instagram</a>
+            <a href={profile.lastfm} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><LastfmIcon className="h-4 w-4" /> Last.fm</a>
+            <a href={profile.librefm} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><LibreFmIcon className="h-4 w-4" /> Libre.fm</a>
+            <a href={profile.listenbrainz} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><ListenBrainzIcon className="h-4 w-4" /> ListenBrainz</a>
           </div>
         </Reveal>
       </div>
