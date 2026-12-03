@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Volume2 } from 'runeicons-react';
 import { cn } from '../lib/utils';
+
+const MotionLink = motion.create(Link);
 
 function labelFor(music) {
   if (music === null) return 'Loading music…';
@@ -13,6 +16,7 @@ export default function MusicPill({ music, className = '', compact = false }) {
   const loading = music === null;
   const failed = Boolean(music?.error);
   const track = music?.name && !failed ? music : null;
+  const reduced = useReducedMotion();
   const text = loading
     ? 'Loading music…'
     : failed
@@ -22,8 +26,11 @@ export default function MusicPill({ music, className = '', compact = false }) {
         : 'No recent track';
 
   return (
-    <Link
+    <MotionLink
       to="/listening"
+      whileTap={reduced ? undefined : { scale: 0.98 }}
+      whileHover={reduced ? undefined : { y: -1 }}
+      transition={{ duration: 0.15 }}
       className={cn(
         'focus-ring group inline-flex min-w-0 items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] transition-colors duration-200',
         track?.isLive
@@ -49,6 +56,6 @@ export default function MusicPill({ music, className = '', compact = false }) {
         {text}
       </span>
       <Volume2 size={12} className="shrink-0 text-text-subtle transition-colors group-hover:text-text-muted" aria-hidden="true" />
-    </Link>
+    </MotionLink>
   );
 }

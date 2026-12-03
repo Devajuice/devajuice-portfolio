@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Send, ArrowDownToLine, MapPin, ChevronDown } from 'runeicons-react';
 import { GithubIcon, LinkedinIcon, InstagramIcon, LastfmIcon, LibreFmIcon, ListenBrainzIcon } from '../components/BrandIcons';
 import { profile, about, experiences } from '../data/site';
@@ -7,6 +8,7 @@ import Reveal from '../components/Reveal';
 
 export default function About() {
   const [expandedGroups, setExpandedGroups] = useState({});
+  const reduced = useReducedMotion();
 
   const toggleGroup = (label) => {
     setExpandedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
@@ -88,13 +90,16 @@ export default function About() {
                           aria-expanded={isExpanded}
                         >
                           {isExpanded ? 'Show less' : `Show all (${items.length})`}
-                          <ChevronDown size={14} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                          <motion.span animate={{ rotate: isExpanded ? 180 : 0 }} transition={reduced ? { duration: 0 } : { duration: 0.2 }} className="inline-flex">
+                            <ChevronDown size={14} aria-hidden="true" />
+                          </motion.span>
                         </button>
                       )}
                     </div>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                       {visibleItems.map((item, i) => {
                         const label = item.title ? `${item.title} ${group.label === 'Reading' ? 'cover' : 'poster'}` : `${group.label} ${group.label === 'Reading' ? 'cover' : 'poster'}`;
+                        const isExtra = i >= limit;
                         const content = (
                           <>
                             <div className="aspect-[2/3] overflow-hidden rounded-xl border border-border bg-surface-hover">
@@ -118,8 +123,15 @@ export default function About() {
                           </>
                         );
 
+                        const Fig = reduced ? 'figure' : motion.figure;
+                        const motionProps = !reduced && isExtra ? {
+                          initial: { opacity: 0, y: 10 },
+                          animate: { opacity: 1, y: 0 },
+                          transition: { duration: 0.28, delay: Math.min((i - limit) * 0.03, 0.2), ease: [0.22, 1, 0.36, 1] },
+                        } : {};
+
                         return (
-                          <figure key={`${group.label}-${item.title}-${i}`} className="min-w-0">
+                          <Fig key={`${group.label}-${item.title}-${i}`} className="min-w-0" {...motionProps}>
                             {item.url ? (
                               <a
                                 href={item.url}
@@ -132,7 +144,7 @@ export default function About() {
                             ) : (
                               <div className="group">{content}</div>
                             )}
-                          </figure>
+                          </Fig>
                         );
                       })}
                     </div>

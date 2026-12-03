@@ -73,6 +73,19 @@ body {
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(a, button, [role="button"]) {
+      transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, scale, filter, backdrop-filter;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms;
+    }
+    :where(a, button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]) {
+      scale: 0.985;
+    }
+  }
+}
+
 .focus-ring:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent);
   outline-offset: 3px;

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import Button from './ui/Button';
 import { motionTransitions } from '../lib/motion-tokens';
 
 export default function EasterEgg({ open, onClose }) {
   const panelRef = useRef(null);
+  const reduced = useReducedMotion();
   useFocusTrap(panelRef, open);
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function EasterEgg({ open, onClose }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={motionTransitions.easeSoft}
+          transition={reduced ? { duration: 0.01 } : motionTransitions.easeSoft}
           onClick={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
@@ -34,10 +35,10 @@ export default function EasterEgg({ open, onClose }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="easter-egg-title"
-            initial={{ opacity: 0, scale: 0.94, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={motionTransitions.springGentle}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+            transition={reduced ? { duration: 0.01 } : motionTransitions.springGentle}
             className="w-full max-w-sm rounded-2xl border border-border bg-surface p-8 text-center shadow-elevated"
           >
             <div className="animate-easter-bounce mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-border bg-surface-hover text-2xl">

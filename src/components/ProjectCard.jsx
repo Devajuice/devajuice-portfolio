@@ -1,9 +1,15 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'runeicons-react';
 import { GithubIcon } from './BrandIcons';
 
 export default function ProjectCard({ project }) {
+  const reduced = useReducedMotion();
   return (
-    <article className="card card-hover group flex h-full flex-col overflow-hidden">
+    <motion.article
+      className="card card-hover group flex h-full flex-col overflow-hidden"
+      whileHover={reduced ? undefined : { y: -3, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
+      whileTap={reduced ? undefined : { scale: 0.995 }}
+    >
       {project.image ? (
         <div className="aspect-[16/10] overflow-hidden border-b border-border bg-surface-hover">
           <img
@@ -58,6 +64,6 @@ export default function ProjectCard({ project }) {
           ))}
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

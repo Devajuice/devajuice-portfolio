@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import NowPlaying from '../components/NowPlaying';
@@ -26,6 +27,7 @@ export default function Listening({ music, onRefreshMusic }) {
   const tracks = Array.isArray(music?.recentTracks) ? music.recentTracks.filter((t) => t?.name) : [];
   const statusUrl = '/api/music-status';
   const embedMarkdown = `![Now playing on ListenBrainz](${profile.siteUrl}/api/music-status)`;
+  const reduced = useReducedMotion();
 
   return (
     <>
@@ -67,41 +69,58 @@ export default function Listening({ music, onRefreshMusic }) {
             </a>
           </div>
 
-          {tracks.length === 0 ? (
-            <p className="mt-5 text-sm text-text-muted">
-              {music === null ? 'Loading recent tracks…' : 'No recent tracks to show right now.'}
-            </p>
-          ) : (
-            <div className="mt-5 divide-y divide-border/70">
-              {tracks.map((track, i) => (
-                <a
-                  key={`${track.recordingMbid || track.name}-${track.artist}-${track.playedAt ?? 'live'}-${i}`}
-                  href={trackHref(track)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-ring group flex items-center gap-4 py-3 transition-colors hover:bg-surface-hover/40 sm:px-2"
-                >
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-hover">
-                    {track.art ? (
-                      <img src={track.art} alt={track.album ? `${track.album} cover art` : ''} className="h-full w-full object-cover" loading="lazy" decoding="async" />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-text group-hover:text-text-secondary">{track.name}</p>
-                    <p className="truncate font-mono text-[11px] text-text-muted">
-                      {track.artist}
-                      {track.album ? <span className="text-text-subtle"> · {track.album}</span> : null}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className={track.isLive ? 'font-mono text-[10px] tracking-[0.04em] text-live uppercase' : 'font-mono text-[10px] tracking-[0.04em] text-text-subtle uppercase'}>
-                      {track.isLive ? 'Now' : formatPlayedAt(track.playedAt)}
-                    </p>
-                  </div>
-                </a>
-              ))}
-            </div>
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {tracks.length === 0 ? (
+              <motion.p
+                key={music === null ? 'loading' : 'empty'}
+                initial={reduced ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0 }}
+                className="mt-5 text-sm text-text-muted"
+              >
+                {music === null ? 'Loading recent tracks…' : 'No recent tracks to show right now.'}
+              </motion.p>
+            ) : (
+              <motion.div
+                key="tracks"
+                initial={reduced ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0 }}
+                className="mt-5 divide-y divide-border/70"
+              >
+                {tracks.map((track, i) => (
+                  <motion.a
+                    key={`${track.recordingMbid || track.name}-${track.artist}-${track.playedAt ?? 'live'}-${i}`}
+                    href={trackHref(track)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring group flex items-center gap-4 py-3 transition-colors hover:bg-surface-hover/40 sm:px-2"
+                    initial={reduced ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={reduced ? { duration: 0 } : { duration: 0.28, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-hover">
+                      {track.art ? (
+                        <img src={track.art} alt={track.album ? `${track.album} cover art` : ''} className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-text group-hover:text-text-secondary">{track.name}</p>
+                      <p className="truncate font-mono text-[11px] text-text-muted">
+                        {track.artist}
+                        {track.album ? <span className="text-text-subtle"> · {track.album}</span> : null}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className={track.isLive ? 'font-mono text-[10px] tracking-[0.04em] text-live uppercase' : 'font-mono text-[10px] tracking-[0.04em] text-text-subtle uppercase'}>
+                        {track.isLive ? 'Now' : formatPlayedAt(track.playedAt)}
+                      </p>
+                    </div>
+                  </motion.a>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </Reveal>
 
         <Reveal as="section" className="card p-5 sm:p-6" delay={0.12} aria-label="Shareable music status">

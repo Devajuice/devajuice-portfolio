@@ -262,19 +262,33 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
 
       <div className="relative flex items-start gap-4">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-hover sm:h-20 sm:w-20">
-          {track?.art ? (
-            <img
-              src={track.art}
-              alt={track.album ? `${track.album} cover art` : ''}
-              className="h-full w-full object-cover"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-text-subtle">
-              <Volume2 size={22} aria-hidden="true" />
-            </div>
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {track?.art ? (
+              <motion.img
+                key={track.art}
+                src={track.art}
+                alt={track.album ? `${track.album} cover art` : ''}
+                className="h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+                initial={reducedMotion ? false : { opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              />
+            ) : (
+              <motion.div
+                key="no-art"
+                className="flex h-full w-full items-center justify-center text-text-subtle"
+                initial={reducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Volume2 size={22} aria-hidden="true" />
+              </motion.div>
+            )}
+          </AnimatePresence>
           {track?.isLive && (
             <span className="absolute right-1.5 bottom-1.5 flex h-2.5 w-2.5" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-live opacity-30" />
@@ -284,80 +298,93 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-text-muted uppercase">
-              {track?.isLive ? 'Listening now' : 'Last played'}
-            </p>
-            {freshness && (
-              <span className={cn('font-mono text-[10px] tracking-[0.04em] uppercase', track?.isLive ? 'text-live' : 'text-text-subtle')}>
-                {freshness}
-              </span>
-            )}
-            {updated && <span className="font-mono text-[10px] text-text-subtle">{updated}</span>}
-          </div>
-
-          {track ? (
-            <a
-              href={trackHref(track)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="focus-ring mt-1 block truncate rounded-sm text-sm font-medium text-text underline decoration-text-muted underline-offset-4 transition-colors hover:text-text-secondary hover:decoration-text sm:text-[15px]"
-              title={`Open "${track.name}"`}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={loading ? 'loading' : failed ? 'failed' : !track ? 'empty' : `${track.recordingMbid || track.url || track.name}-${track.playedAt || 'live'}`}
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={reducedMotion ? { duration: 0.01 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
-              {track.name}
-            </a>
-          ) : (
-            <p className="mt-1 truncate text-sm font-medium text-text sm:text-[15px]">
-              {loading ? 'Loading music...' : failed ? 'Music unavailable' : 'No recent track'}
-            </p>
-          )}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-text-muted uppercase">
+                  {track?.isLive ? 'Listening now' : 'Last played'}
+                </p>
+                {freshness && (
+                  <span className={cn('font-mono text-[10px] tracking-[0.04em] uppercase', track?.isLive ? 'text-live' : 'text-text-subtle')}>
+                    {freshness}
+                  </span>
+                )}
+                {updated && <span className="font-mono text-[10px] text-text-subtle">{updated}</span>}
+              </div>
 
-          <p className="truncate font-mono text-[12px] text-text-muted">
-            {track ? (
-              <>
-                {track.artist}
-                {track.album ? <span className="text-text-subtle"> · {track.album}</span> : null}
-                {duration ? <span className="text-text-subtle"> · {duration}</span> : null}
-              </>
-            ) : loading ? 'Loading music...' : failed ? 'Could not reach ListenBrainz' : 'Check back later'}
-          </p>
+              {track ? (
+                <a
+                  href={trackHref(track)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="focus-ring mt-1 block truncate rounded-sm text-sm font-medium text-text underline decoration-text-muted underline-offset-4 transition-colors hover:text-text-secondary hover:decoration-text sm:text-[15px]"
+                  title={`Open "${track.name}"`}
+                >
+                  {track.name}
+                </a>
+              ) : (
+                <p className="mt-1 truncate text-sm font-medium text-text sm:text-[15px]">
+                  {loading ? 'Loading music...' : failed ? 'Music unavailable' : 'No recent track'}
+                </p>
+              )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {track && <PreviewButton previewUrl={track.previewUrl} trackName={track.name} />}
-            {track && <TrackLink href={trackHref(track)}>YouTube Music <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
-            {track?.listenUrl && <TrackLink href={track.listenUrl}>ListenBrainz <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
-            {track?.musicbrainzUrl && <TrackLink href={track.musicbrainzUrl}>MusicBrainz <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
-            {track && <TrackLink href={spotifyHref(track)}>Spotify <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
-            {track && <TrackLink href={appleMusicHref(track)}>Apple Music <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
-            {failed && onRefresh && (
-              <button
-                type="button"
-                onClick={handleRefresh}
-                className="focus-ring inline-flex items-center gap-1.5 rounded-md border border-border bg-surface/70 px-2.5 py-1.5 font-mono text-[10px] text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
-              >
-                <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
-                Retry
-              </button>
-            )}
-          </div>
+              <p className="truncate font-mono text-[12px] text-text-muted">
+                {track ? (
+                  <>
+                    {track.artist}
+                    {track.album ? <span className="text-text-subtle"> · {track.album}</span> : null}
+                    {duration ? <span className="text-text-subtle"> · {duration}</span> : null}
+                  </>
+                ) : loading ? 'Loading music...' : failed ? 'Could not reach ListenBrainz' : 'Check back later'}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {track && <PreviewButton previewUrl={track.previewUrl} trackName={track.name} />}
+                {track && <TrackLink href={trackHref(track)}>YouTube Music <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
+                {track?.listenUrl && <TrackLink href={track.listenUrl}>ListenBrainz <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
+                {track?.musicbrainzUrl && <TrackLink href={track.musicbrainzUrl}>MusicBrainz <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
+                {track && <TrackLink href={spotifyHref(track)}>Spotify <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
+                {track && <TrackLink href={appleMusicHref(track)}>Apple Music <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
+                {failed && onRefresh && (
+                  <motion.button
+                    type="button"
+                    onClick={handleRefresh}
+                    whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-md border border-border bg-surface/70 px-2.5 py-1.5 font-mono text-[10px] text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
+                  >
+                    <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
+                    Retry
+                  </motion.button>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
           {onRefresh && !failed && (
-            <button
+            <motion.button
               type="button"
               onClick={handleRefresh}
+              whileTap={reducedMotion ? undefined : { scale: 0.94 }}
               className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface/70 text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
               aria-label="Refresh now playing"
               title="Refresh now playing"
             >
               <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
-            </button>
+            </motion.button>
           )}
           {hasDropdown && (
-            <button
+            <motion.button
               type="button"
               onClick={() => setOpen((v) => !v)}
+              whileTap={reducedMotion ? undefined : { scale: 0.94 }}
               className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface/70 text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
               aria-label={open ? 'Hide recent tracks' : 'Show recent tracks'}
               aria-expanded={open}
@@ -370,7 +397,7 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
               >
                 <ChevronDown size={16} aria-hidden="true" />
               </motion.span>
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
@@ -393,9 +420,15 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
               </p>
               <div className="flex flex-col gap-0.5" role="list">
                 {dropdownTracks.map((t, i) => (
-                  <div key={`${t.recordingMbid || t.name}-${t.artist}-${t.playedAt ?? 'live'}-${i}`} role="listitem">
+                  <motion.div
+                    key={`${t.recordingMbid || t.name}-${t.artist}-${t.playedAt ?? 'live'}-${i}`}
+                    role="listitem"
+                    initial={reducedMotion ? false : { opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={reducedMotion ? { duration: 0 } : { duration: 0.22, delay: i * 0.025, ease: [0.22, 1, 0.36, 1] }}
+                  >
                     <TrackRow track={t} isCurrent={i === 0} />
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
