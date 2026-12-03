@@ -253,7 +253,7 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-[0.14] blur-2xl saturate-150"
+            className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-[0.12] blur-xl saturate-125"
             style={{ backgroundImage: `url('${track.art}')` }}
           />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-surface/75 via-surface/55 to-surface/75" />

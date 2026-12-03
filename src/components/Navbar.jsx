@@ -21,20 +21,31 @@ export default function Navbar({ theme, toggleTheme, music }) {
   const active = navItems.find((i) => i.id === location.pathname)?.id || '/';
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 8);
+    };
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (
     <>
       <header
         className={cn(
-          'fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200',
+          'glass-nav fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-200',
           scrolled
-            ? 'border-b border-border/80 bg-bg/88 backdrop-blur-xl'
-            : 'border-b border-transparent bg-bg/55 backdrop-blur-md'
+            ? 'border-b border-border/80 bg-bg/92 backdrop-blur-md'
+            : 'border-b border-transparent bg-bg/78 backdrop-blur-sm'
         )}
       >
         <div className="container-page grid h-16 grid-cols-[auto_1fr_auto] items-center gap-3 sm:gap-4">
@@ -79,7 +90,7 @@ export default function Navbar({ theme, toggleTheme, music }) {
         className="fixed inset-x-0 bottom-0 z-50 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] md:hidden"
         aria-label="Mobile navigation"
       >
-        <div className="mx-auto flex max-w-md items-center justify-around rounded-2xl border border-border/80 bg-bg/88 p-1.5 shadow-lg backdrop-blur-xl">
+        <div className="glass-nav mx-auto flex max-w-md items-center justify-around rounded-2xl border border-border/80 bg-bg/94 p-1.5 shadow-lg backdrop-blur-md">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = active === item.id;

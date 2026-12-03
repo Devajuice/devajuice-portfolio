@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 export default function ScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef(null);
 
   useEffect(() => {
     let raf = 0;
@@ -9,7 +9,7 @@ export default function ScrollProgress() {
       raf = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const next = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-      setProgress(next);
+      if (barRef.current) barRef.current.style.transform = `scaleX(${next})`;
     };
     const onScroll = () => {
       if (raf) return;
@@ -25,11 +25,5 @@ export default function ScrollProgress() {
     };
   }, []);
 
-  return (
-    <div
-      aria-hidden="true"
-      className="scroll-progress"
-      style={{ transform: `scaleX(${progress})` }}
-    />
-  );
+  return <div ref={barRef} aria-hidden="true" className="scroll-progress" style={{ transform: 'scaleX(0)' }} />;
 }
