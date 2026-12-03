@@ -10,7 +10,14 @@ const LEVEL_CLASS = [
   'bg-text/75',
 ];
 
-function buildWeeks(contributions) {
+function toLocalDateString(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function buildWeeks(contributions, todayStr = toLocalDateString()) {
   if (!contributions?.length) return [];
   const weeks = [];
   let week = [];
@@ -20,7 +27,7 @@ function buildWeeks(contributions) {
   for (let i = 0; i < firstDay; i += 1) week.push(null);
 
   for (const day of contributions) {
-    week.push(day);
+    week.push(day.date > todayStr ? null : day);
     if (week.length === 7) {
       weeks.push(week);
       week = [];
@@ -30,6 +37,7 @@ function buildWeeks(contributions) {
     while (week.length < 7) week.push(null);
     weeks.push(week);
   }
+  while (weeks.length && weeks[weeks.length - 1].every((d) => !d)) weeks.pop();
   return weeks;
 }
 
