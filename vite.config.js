@@ -113,6 +113,37 @@ function musicStatsDevApi() {
 function musicStatusDevApi() {
   const esc = (str = "") => String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const truncate = (str = "", max = 34) => (str.length <= max ? str : `${str.slice(0, max - 1).trimEnd()}…`);
+  const pickArt = (md = {}) => {
+    const info = md.additional_info || {};
+    const caaRelease = info.caa_release_mbid || info.release_mbid;
+    const caaId = info.caa_id;
+    if (caaRelease && caaId) return `https://coverartarchive.org/release/${caaRelease}/${caaId}-250.jpg`;
+    if (caaRelease) return `https://coverartarchive.org/release/${caaRelease}/front-250`;
+    return "";
+  };
+  const fetchImageAsDataUri = async (url) => {
+    if (!url) return "";
+    try {
+      const ac = new AbortController();
+      const id = setTimeout(() => ac.abort(), 4000);
+      const r = await fetch(url, { signal: ac.signal, headers: { Accept: "image/*" } });
+      clearTimeout(id);
+      if (!r.ok) return "";
+      const type = (r.headers.get("content-type") || "image/jpeg").split(";")[0];
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!buf.length || buf.length > 500000) return "";
+      return `data:${type};base64,${buf.toString("base64")}`;
+    } catch { return ""; }
+  };
+  const renderSvg = (track) => {
+    const status = track.isLive ? "Listening now" : "Last played";
+    const textX = track.artData ? 66 : 34;
+    const dotX = track.artData ? 54 : 22;
+    const statusColor = track.isLive ? "#4ade80" : "#9196a0";
+    const dot = track.isLive ? `<circle cx="${dotX}" cy="24" r="4" fill="${statusColor}"><animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/></circle>` : `<circle cx="${dotX}" cy="24" r="4" fill="${statusColor}"/>`;
+    const art = track.artData ? `<defs><clipPath id="cover"><rect x="12" y="10" width="44" height="44" rx="8"/></clipPath></defs><image href="${esc(track.artData)}" x="12" y="10" width="44" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#cover)"/><rect x="12.5" y="10.5" width="43" height="43" rx="8" fill="none" stroke="#2a2d32"/>` : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="64" viewBox="0 0 420 64" role="img" aria-label="${esc(status)}: ${esc(track.name)} by ${esc(track.artist)}"><rect x="0.5" y="0.5" width="419" height="63" rx="14" fill="#1b1d20" stroke="#2a2d32"/>${art}${dot}<text x="${textX}" y="22" fill="#9196a0" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="1.2">${esc(status.toUpperCase())}</text><text x="${textX}" y="38" fill="#e8e8e8" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600">${esc(truncate(track.name, track.artData ? 28 : 36))}</text><text x="${textX}" y="52" fill="#9196a0" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${esc(truncate(track.artist, track.artData ? 32 : 40))}</text></svg>`;
+  };
 
   const handler = async (req, res, next) => {
     if (!req.url?.startsWith("/api/music-status")) return next();
@@ -121,35 +152,30 @@ function musicStatusDevApi() {
         fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ_USERNAME)}/playing-now`, { headers: { Accept: "application/json" } }),
         fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ_USERNAME)}/listens?count=1`, { headers: { Accept: "application/json" } }),
       ]);
-      let track = { isLive: false, name: "No recent track", artist: "ListenBrainz" };
+      let track = null;
       if (playingRes.ok) {
         const playingData = await playingRes.json();
         const playingListen = playingData?.payload?.listens?.[0];
         if (playingData?.payload?.playing_now && playingListen) {
           const md = playingListen.track_metadata || {};
-          track = { isLive: true, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist" };
-        } else if (listensRes.ok) {
-          const listensData = await listensRes.json();
-          const listen = listensData?.payload?.listens?.[0];
-          if (listen) { const md = listen.track_metadata || {}; track = { isLive: false, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist" }; }
+          track = { isLive: true, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist", art: pickArt(md) };
         }
-      } else if (listensRes.ok) {
+      }
+      if (!track && listensRes.ok) {
         const listensData = await listensRes.json();
         const listen = listensData?.payload?.listens?.[0];
-        if (listen) { const md = listen.track_metadata || {}; track = { isLive: false, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist" }; }
+        if (listen) { const md = listen.track_metadata || {}; track = { isLive: false, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist", art: pickArt(md) }; }
       }
-      const status = track.isLive ? "Listening now" : "Last played";
-      const statusColor = track.isLive ? "#4ade80" : "#9196a0";
-      const dot = track.isLive ? `<circle cx="22" cy="24" r="4" fill="${statusColor}"><animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/></circle>` : `<circle cx="22" cy="24" r="4" fill="${statusColor}"/>`;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="64" viewBox="0 0 420 64" role="img" aria-label="${esc(status)}: ${esc(track.name)} by ${esc(track.artist)}"><rect x="0.5" y="0.5" width="419" height="63" rx="14" fill="#1b1d20" stroke="#2a2d32"/>${dot}<text x="34" y="22" fill="#9196a0" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="1.2">${esc(status.toUpperCase())}</text><text x="34" y="38" fill="#e8e8e8" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600">${esc(truncate(track.name, 36))}</text><text x="34" y="52" fill="#9196a0" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${esc(truncate(track.artist, 40))}</text></svg>`;
+      const base = track || { isLive: false, name: "No recent track", artist: "ListenBrainz", art: "" };
+      const artData = await fetchImageAsDataUri(base.art);
       res.statusCode = 200;
       res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
       res.setHeader("Cache-Control", "no-store");
-      res.end(svg);
+      res.end(renderSvg({ ...base, artData }));
     } catch {
       res.statusCode = 200;
       res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-      res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="64" viewBox="0 0 420 64"><rect x="0.5" y="0.5" width="419" height="63" rx="14" fill="#1b1d20" stroke="#2a2d32"/><text x="20" y="36" fill="#9196a0" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Music status unavailable</text></svg>`);
+      res.end(renderSvg({ isLive: false, name: "No recent track", artist: "ListenBrainz", artData: "" }));
     }
   };
 
