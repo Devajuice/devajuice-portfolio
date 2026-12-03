@@ -44,7 +44,12 @@
 html {
   background: var(--color-bg);
   color-scheme: dark light;
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 body {
@@ -249,8 +254,8 @@ img { max-width: 100%; display: block; }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes quote-swap {
   from { opacity: 0; transform: translateY(8px); filter: blur(3px); }
@@ -266,7 +271,7 @@ img { max-width: 100%; display: block; }
 .reveal-delay-3 { animation-delay: 0.24s; }
 .reveal-delay-4 { animation-delay: 0.32s; }
 
-.page-enter { animation: fade-in 0.28s ease; }
+.page-enter { animation: fade-in 0.42s cubic-bezier(.22,1,.36,1); }
 .quote-swap { animation: quote-swap .5s cubic-bezier(.22,1,.36,1); }
 
 .theme-transition,

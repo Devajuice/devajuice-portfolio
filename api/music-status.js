@@ -59,11 +59,11 @@ function renderSvg(track) {
 
   const art = track.artData
     ? `<defs><clipPath id="cover"><rect x="${artX}" y="${artY}" width="${artSize}" height="${artSize}" rx="8"/></clipPath></defs>
-  <image href="${esc(track.artData)}" x="${artX}" y="${artY}" width="${artSize}" height="${artSize}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cover)"/>
+  <image href="${esc(track.artData)}" xlink:href="${esc(track.artData)}" x="${artX}" y="${artY}" width="${artSize}" height="${artSize}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cover)"/>
   <rect x="${artX}.5" y="${artY}.5" width="${artSize - 1}" height="${artSize - 1}" rx="8" fill="none" stroke="#2a2d32"/>`
     : '';
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="64" viewBox="0 0 420 64" role="img" aria-label="${esc(status)}: ${esc(track.name)} by ${esc(track.artist)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="64" viewBox="0 0 420 64" role="img" aria-label="${esc(status)}: ${esc(track.name)} by ${esc(track.artist)}">
   <rect x="0.5" y="0.5" width="419" height="63" rx="14" fill="#1b1d20" stroke="#2a2d32"/>
   ${art}
   ${dot}
