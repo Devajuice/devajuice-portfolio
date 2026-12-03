@@ -25,7 +25,7 @@ export default function About() {
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-text-secondary sm:text-base">{about.short}</p>
       </Reveal>
 
-      <div className="mt-10 grid gap-4">
+      <div className="mt-10 grid min-w-0 gap-4 [&>*]:min-w-0">
         <Reveal as="section" className="card p-5 sm:p-6">
           <h2 className="text-lg font-semibold tracking-tight text-text">Background</h2>
           <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-text-secondary">

@@ -18,12 +18,30 @@ function pickArt(trackMetadata = {}) {
   return "";
 }
 
+function asText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function asNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 function mapTrack(listen, { isLive = false } = {}) {
   const md = listen?.track_metadata || {};
-  const name = md.track_name || "Unknown Track";
-  const artist = md.artist_name || "Unknown Artist";
-  const album = md.release_name || "";
+  const info = md.additional_info || {};
+  const name = asText(md.track_name) || "Unknown Track";
+  const artist = asText(md.artist_name) || "Unknown Artist";
+  const album = asText(md.release_name);
   const listenedAt = Number.isFinite(listen?.listened_at) ? listen.listened_at * 1000 : null;
+  const recordingMbid = asText(info.recording_mbid);
+  const releaseMbid = asText(info.release_mbid || info.caa_release_mbid);
+  const artistMbids = Array.isArray(info.artist_mbids) ? info.artist_mbids.filter((id) => asText(id)) : [];
+  const durationMs = asNumber(info.duration_ms);
+  const originUrl = asText(info.origin_url);
+  const listenUrl = recordingMbid ? `https://listenbrainz.org/player/?recording_mbids=${encodeURIComponent(recordingMbid)}` : "";
+  const musicbrainzUrl = recordingMbid ? `https://musicbrainz.org/recording/${encodeURIComponent(recordingMbid)}` : "";
+
   return {
     isLive,
     name,
@@ -32,6 +50,13 @@ function mapTrack(listen, { isLive = false } = {}) {
     art: pickArt(md),
     url: `https://music.youtube.com/search?q=${encodeURIComponent(`${name} ${artist}`.trim())}`,
     playedAt: isLive ? null : listenedAt,
+    recordingMbid,
+    releaseMbid,
+    artistMbids,
+    durationMs,
+    originUrl,
+    listenUrl,
+    musicbrainzUrl,
   };
 }
 
@@ -39,6 +64,102 @@ function mapTrack(listen, { isLive = false } = {}) {
  * Serves /api/nowplaying during `vite dev` and `vite preview`.
  * Uses the free ListenBrainz API (no API key required).
  */
+function musicStatsDevApi() {
+  const handler = async (req, res, next) => {
+    if (!req.url?.startsWith("/api/music-stats")) return next();
+
+    const sendJson = (code, payload) => {
+      res.statusCode = code;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify(payload));
+    };
+
+    const params = new URL(req.url, "http://localhost").searchParams;
+    const range = params.get("range") || "this_week";
+    const safeRange = ["this_week", "this_month", "this_year", "all_time"].includes(range) ? range : "this_week";
+
+    try {
+      const base = `https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(LISTENBRAINZ_USERNAME)}`;
+      const fetchStats = async (path) => {
+        const r = await fetch(`${base}/${path}?range=${encodeURIComponent(safeRange)}&count=5`, { headers: { Accept: "application/json" } });
+        if (r.status === 204) return null;
+        if (!r.ok) throw new Error(`ListenBrainz stats request failed (${r.status})`);
+        return r.json();
+      };
+      const [artists, recordings, releases] = await Promise.all([
+        fetchStats("artists"),
+        fetchStats("recordings"),
+        fetchStats("releases"),
+      ]);
+
+      const mapArtists = (payload) => (Array.isArray(payload?.payload?.artists) ? payload.payload.artists : []).slice(0, 5).map((item) => ({ name: item?.artist_name || "Unknown Artist", listenCount: Number(item?.listen_count) || 0, artistMbid: item?.artist_mbid || null }));
+      const mapRecordings = (payload) => (Array.isArray(payload?.payload?.recordings) ? payload.payload.recordings : []).slice(0, 5).map((item) => ({ name: item?.track_name || item?.release_name || "Unknown Track", artist: item?.artist_name || "Unknown Artist", listenCount: Number(item?.listen_count) || 0, recordingMbid: item?.recording_mbid || null, releaseMbid: item?.release_mbid || item?.caa_release_mbid || null }));
+      const mapReleases = (payload) => (Array.isArray(payload?.payload?.releases) ? payload.payload.releases : []).slice(0, 5).map((item) => ({ name: item?.release_name || "Unknown Release", artist: item?.artist_name || "Unknown Artist", listenCount: Number(item?.listen_count) || 0, releaseMbid: item?.release_mbid || item?.caa_release_mbid || null, caaId: item?.caa_id || null }));
+
+      res.setHeader("Cache-Control", "no-store");
+      sendJson(200, { range: safeRange, artists: mapArtists(artists), tracks: mapRecordings(recordings), releases: mapReleases(releases), updatedAt: Date.now() });
+    } catch (err) {
+      sendJson(502, { error: true, message: err.message || "Music stats unavailable" });
+    }
+  };
+
+  return {
+    name: "music-stats-dev-api",
+    configureServer(server) { server.middlewares.use(handler); },
+    configurePreviewServer(server) { server.middlewares.use(handler); },
+  };
+}
+
+function musicStatusDevApi() {
+  const esc = (str = "") => String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const truncate = (str = "", max = 34) => (str.length <= max ? str : `${str.slice(0, max - 1).trimEnd()}…`);
+
+  const handler = async (req, res, next) => {
+    if (!req.url?.startsWith("/api/music-status")) return next();
+    try {
+      const [playingRes, listensRes] = await Promise.all([
+        fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ_USERNAME)}/playing-now`, { headers: { Accept: "application/json" } }),
+        fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ_USERNAME)}/listens?count=1`, { headers: { Accept: "application/json" } }),
+      ]);
+      let track = { isLive: false, name: "No recent track", artist: "ListenBrainz" };
+      if (playingRes.ok) {
+        const playingData = await playingRes.json();
+        const playingListen = playingData?.payload?.listens?.[0];
+        if (playingData?.payload?.playing_now && playingListen) {
+          const md = playingListen.track_metadata || {};
+          track = { isLive: true, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist" };
+        } else if (listensRes.ok) {
+          const listensData = await listensRes.json();
+          const listen = listensData?.payload?.listens?.[0];
+          if (listen) { const md = listen.track_metadata || {}; track = { isLive: false, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist" }; }
+        }
+      } else if (listensRes.ok) {
+        const listensData = await listensRes.json();
+        const listen = listensData?.payload?.listens?.[0];
+        if (listen) { const md = listen.track_metadata || {}; track = { isLive: false, name: md.track_name || "Unknown Track", artist: md.artist_name || "Unknown Artist" }; }
+      }
+      const status = track.isLive ? "Listening now" : "Last played";
+      const statusColor = track.isLive ? "#4ade80" : "#9196a0";
+      const dot = track.isLive ? `<circle cx="22" cy="24" r="4" fill="${statusColor}"><animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/></circle>` : `<circle cx="22" cy="24" r="4" fill="${statusColor}"/>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="64" viewBox="0 0 420 64" role="img" aria-label="${esc(status)}: ${esc(track.name)} by ${esc(track.artist)}"><rect x="0.5" y="0.5" width="419" height="63" rx="14" fill="#1b1d20" stroke="#2a2d32"/>${dot}<text x="34" y="22" fill="#9196a0" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="1.2">${esc(status.toUpperCase())}</text><text x="34" y="38" fill="#e8e8e8" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600">${esc(truncate(track.name, 36))}</text><text x="34" y="52" fill="#9196a0" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${esc(truncate(track.artist, 40))}</text></svg>`;
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(svg);
+    } catch {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+      res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="64" viewBox="0 0 420 64"><rect x="0.5" y="0.5" width="419" height="63" rx="14" fill="#1b1d20" stroke="#2a2d32"/><text x="20" y="36" fill="#9196a0" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Music status unavailable</text></svg>`);
+    }
+  };
+
+  return {
+    name: "music-status-dev-api",
+    configureServer(server) { server.middlewares.use(handler); },
+    configurePreviewServer(server) { server.middlewares.use(handler); },
+  };
+}
+
 function nowPlayingDevApi() {
   const handler = async (req, res, next) => {
     if (!req.url?.startsWith("/api/nowplaying")) return next();
@@ -102,21 +223,13 @@ function nowPlayingDevApi() {
 
       if (tracks.length === 0) {
         res.setHeader("Cache-Control", "no-store");
-        sendJson(200, { isLive: false, name: "", artist: "", album: "", art: "", recentTracks: [] });
+        sendJson(200, { isLive: false, name: "", artist: "", album: "", art: "", recentTracks: [], updatedAt: Date.now() });
         return;
       }
 
       const current = tracks[0];
       res.setHeader("Cache-Control", "no-store");
-      sendJson(200, {
-        isLive: current.isLive,
-        name: current.name,
-        artist: current.artist,
-        album: current.album,
-        art: current.art,
-        url: current.url,
-        recentTracks: tracks,
-      });
+      sendJson(200, { ...current, recentTracks: tracks, updatedAt: Date.now() });
     } catch (err) {
       sendError(502, {
         title: "Music service is unreachable",
@@ -140,7 +253,7 @@ function nowPlayingDevApi() {
 }
 
 export default defineConfig(() => ({
-  plugins: [react(), tailwindcss(), nowPlayingDevApi()],
+  plugins: [react(), tailwindcss(), nowPlayingDevApi(), musicStatsDevApi(), musicStatusDevApi()],
 
   build: {
     // Optimize bundle splitting

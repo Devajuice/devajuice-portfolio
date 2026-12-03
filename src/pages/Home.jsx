@@ -27,7 +27,7 @@ function Section({ eyebrow, title, action, children, className = '' }) {
 
 const iconLinkClass = 'focus-ring muted-link inline-flex rounded-lg p-2 transition-colors hover:bg-surface-hover';
 
-export default function Home({ music }) {
+export default function Home({ music, onRefreshMusic }) {
   const timezone = useTimezone();
   return (
     <>
@@ -94,7 +94,7 @@ export default function Home({ music }) {
                   alt={`${profile.name} portrait`}
                   className="h-full w-full object-cover object-[center_20%] grayscale transition duration-500 ease-out [@media(hover:hover)]:hover:scale-[1.03] [@media(hover:hover)]:hover:grayscale-0"
                   loading="eager"
-                  fetchPriority="high"
+                  fetchpriority="high"
                   decoding="async"
                 />
               </div>
@@ -104,7 +104,7 @@ export default function Home({ music }) {
       </section>
 
       <Reveal>
-        <NowPlaying music={music} />
+        <NowPlaying music={music} onRefresh={onRefreshMusic} />
       </Reveal>
 
       <Section

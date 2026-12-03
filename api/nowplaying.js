@@ -31,13 +31,30 @@ function pickArt(trackMetadata = {}) {
   return '';
 }
 
+function asText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function asNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 function mapTrack(listen, { isLive = false } = {}) {
   const md = listen?.track_metadata || {};
   const info = md.additional_info || {};
-  const name = md.track_name || 'Unknown Track';
-  const artist = md.artist_name || 'Unknown Artist';
-  const album = md.release_name || '';
+  const name = asText(md.track_name) || 'Unknown Track';
+  const artist = asText(md.artist_name) || 'Unknown Artist';
+  const album = asText(md.release_name);
   const listenedAt = Number.isFinite(listen?.listened_at) ? listen.listened_at * 1000 : null;
+  const recordingMbid = asText(info.recording_mbid);
+  const releaseMbid = asText(info.release_mbid || info.caa_release_mbid);
+  const artistMbids = Array.isArray(info.artist_mbids) ? info.artist_mbids.filter((id) => asText(id)) : [];
+  const durationMs = asNumber(info.duration_ms);
+  const originUrl = asText(info.origin_url);
+  const listenUrl = recordingMbid ? `https://listenbrainz.org/player/?recording_mbids=${encodeURIComponent(recordingMbid)}` : '';
+  const musicbrainzUrl = recordingMbid ? `https://musicbrainz.org/recording/${encodeURIComponent(recordingMbid)}` : '';
+
   return {
     isLive,
     name,
@@ -46,6 +63,13 @@ function mapTrack(listen, { isLive = false } = {}) {
     art: pickArt(md),
     url: `https://music.youtube.com/search?q=${encodeURIComponent(`${name} ${artist}`.trim())}`,
     playedAt: isLive ? null : listenedAt,
+    recordingMbid,
+    releaseMbid,
+    artistMbids,
+    durationMs,
+    originUrl,
+    listenUrl,
+    musicbrainzUrl,
   };
 }
 
@@ -92,19 +116,16 @@ export default async function handler(req, res) {
         album: '',
         art: '',
         recentTracks: [],
+        updatedAt: Date.now(),
       });
     }
 
     const current = tracks[0];
     res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
     return res.status(200).json({
-      isLive: current.isLive,
-      name: current.name,
-      artist: current.artist,
-      album: current.album,
-      art: current.art,
-      url: current.url,
+      ...current,
       recentTracks: tracks,
+      updatedAt: Date.now(),
     });
   } catch (e) {
     return fail(req, res, 502, {

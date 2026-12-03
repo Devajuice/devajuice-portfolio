@@ -7,11 +7,11 @@ let _cache = null; // { data, ts, isLive, limit }
 let _artCache = new Map();
 let _inflight = null;
 
-function setArtCache(key, url) {
+function setArtCache(key, value) {
   if (_artCache.size >= ART_CACHE_MAX) {
     _artCache.delete(_artCache.keys().next().value);
   }
-  _artCache.set(key, url);
+  _artCache.set(key, value);
 }
 
 function fetchWithTimeout(url, ms = FETCH_TIMEOUT) {
@@ -23,13 +23,15 @@ function fetchWithTimeout(url, ms = FETCH_TIMEOUT) {
 function _scoreResult(r, artist, album) {
   let score = 0;
   const ra = (r.artistName || '').toLowerCase();
-  const rc = (r.collectionName || '').toLowerCase();
+  const rc = (r.collectionName || r.trackName || '').toLowerCase();
   const al = artist.toLowerCase();
   const ab = album.toLowerCase();
   if (ra === al) score += 2;
   else if (ra.includes(al) || al.includes(ra)) score += 1;
-  if (rc === ab) score += 2;
-  else if (rc.includes(ab) || ab.includes(rc)) score += 1;
+  if (ab) {
+    if (rc === ab) score += 2;
+    else if (rc.includes(ab) || ab.includes(rc)) score += 1;
+  }
   return score;
 }
 
@@ -37,29 +39,42 @@ function _toMaxResArt(url) {
   return url ? url.replace(/\d+x\d+bb/, '3000x3000bb') : '';
 }
 
-async function fetchiTunesCoverArt(artist, album, trackName = '') {
-  const key = `${artist}|${album || trackName}`.toLowerCase();
-  if (_artCache.has(key)) return _artCache.get(key);
-  try {
-    const q = encodeURIComponent(`${artist} ${album || trackName}`);
-    const res = await fetchWithTimeout(
-      `https://itunes.apple.com/search?term=${q}&entity=album&limit=8`
-    );
-    if (!res.ok) return '';
-    const data = await res.json();
+function _normalizeItunesMeta(meta) {
+  if (!meta) return { art: '', previewUrl: '' };
+  if (typeof meta === 'string') return { art: meta, previewUrl: '' };
+  return {
+    art: typeof meta.art === 'string' ? meta.art : '',
+    previewUrl: typeof meta.previewUrl === 'string' ? meta.previewUrl : '',
+  };
+}
 
-    let url = '';
-    if (data.results?.length) {
-      const best = data.results
-        .map((r) => ({ r, score: _scoreResult(r, artist, album || trackName) }))
-        .sort((a, b) => b.score - a.score)[0];
-      if (best.score > 0 || data.results.length === 1) {
-        url = _toMaxResArt(best.r.artworkUrl100 || '');
+async function fetchiTunesMeta(artist, album, trackName = '') {
+  const key = `${artist}|${album || ''}|${trackName || ''}`.toLowerCase();
+  if (_artCache.has(key)) return _normalizeItunesMeta(_artCache.get(key));
+  try {
+    let art = '';
+    let previewUrl = '';
+
+    const q = encodeURIComponent(`${artist} ${album || trackName}`.trim());
+    if (q) {
+      const res = await fetchWithTimeout(
+        `https://itunes.apple.com/search?term=${q}&entity=album&limit=8`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data.results?.length) {
+          const best = data.results
+            .map((r) => ({ r, score: _scoreResult(r, artist, album || trackName) }))
+            .sort((a, b) => b.score - a.score)[0];
+          if (best.score > 0 || data.results.length === 1) {
+            art = _toMaxResArt(best.r.artworkUrl100 || '');
+          }
+        }
       }
     }
 
-    if (!url && trackName) {
-      const qt = encodeURIComponent(`${artist} ${trackName}`);
+    if (trackName) {
+      const qt = encodeURIComponent(`${artist} ${trackName}`.trim());
       const res2 = await fetchWithTimeout(
         `https://itunes.apple.com/search?term=${qt}&entity=musicTrack&limit=5`
       );
@@ -68,23 +83,32 @@ async function fetchiTunesCoverArt(artist, album, trackName = '') {
         const hit =
           data2.results?.find((r) => {
             const ra = (r.artistName || '').toLowerCase();
-            return ra === artist.toLowerCase() || ra.includes(artist.toLowerCase());
+            const al = artist.toLowerCase();
+            return ra === al || ra.includes(al) || al.includes(ra);
           }) ?? data2.results?.[0];
-        if (hit?.artworkUrl100) url = _toMaxResArt(hit.artworkUrl100);
+        if (hit?.artworkUrl100 && !art) art = _toMaxResArt(hit.artworkUrl100);
+        if (hit?.previewUrl) previewUrl = hit.previewUrl;
       }
     }
 
-    setArtCache(key, url);
-    return url;
+    const meta = { art, previewUrl };
+    setArtCache(key, meta);
+    return meta;
   } catch {
-    return '';
+    return { art: '', previewUrl: '' };
   }
 }
 
 async function enrichTrack(track) {
-  if (track?.art) return track;
-  const art = await fetchiTunesCoverArt(track?.artist || '', track?.album || '', track?.name || '');
-  return art ? { ...track, art } : track;
+  const needsArt = !track?.art;
+  const needsPreview = !track?.previewUrl;
+  if (!needsArt && !needsPreview) return track;
+  const meta = await fetchiTunesMeta(track?.artist || '', track?.album || '', track?.name || '');
+  return {
+    ...track,
+    art: track?.art || meta.art || '',
+    previewUrl: track?.previewUrl || meta.previewUrl || '',
+  };
 }
 
 export async function fetchNowPlaying({ limit = 5 } = {}) {
@@ -110,16 +134,20 @@ async function _doFetch(limit) {
     const recentTracks = Array.isArray(data.recentTracks) ? data.recentTracks : [];
     const enrichedTracks = await Promise.all(recentTracks.map((t) => enrichTrack(t)));
     const current = enrichedTracks[0];
+    const updatedAt = Number.isFinite(data.updatedAt) ? data.updatedAt : Date.now();
 
     const result = current
       ? {
+          ...current,
           isLive: Boolean(current.isLive),
           name: current.name || '',
           artist: current.artist || '',
           album: current.album || '',
           art: current.art || '',
           url: current.url || '',
+          previewUrl: current.previewUrl || '',
           recentTracks: enrichedTracks,
+          updatedAt,
         }
       : {
           isLive: false,
@@ -128,12 +156,14 @@ async function _doFetch(limit) {
           album: '',
           art: '',
           url: '',
+          previewUrl: '',
           recentTracks: [],
+          updatedAt,
         };
 
     _cache = { data: result, ts: Date.now(), isLive: result.isLive, limit };
     return result;
   } catch {
-    return { error: true, recentTracks: [] };
+    return { error: true, recentTracks: [], updatedAt: Date.now() };
   }
 }

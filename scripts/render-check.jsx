@@ -1,6 +1,7 @@
 import React from 'react';
 import { readFileSync, readdirSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 
 // Minimal globals so modules that touch the DOM at import/render time don't explode
 globalThis.window = globalThis.window ?? {
@@ -193,7 +194,7 @@ await check('ContactSection', () =>
     </ToastProvider>
   )
 );
-await check('Footer', () => renderToString(<Footer />));
+await check('Footer', () => renderToString(<MemoryRouter><Footer /></MemoryRouter>));
 await check('ToastProvider', () => renderToString(<ToastProvider>App</ToastProvider>));
 await check('EasterEgg (open)', () => renderToString(<EasterEgg open onClose={() => {}} />));
 await check('KeyboardShortcuts (open)', () =>

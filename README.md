@@ -1,15 +1,17 @@
 # Devajith Portfolio
 
-A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. It features a dark-first refined aesthetic, Geist typography, light/dark theme switching, real routes, live ListenBrainz now-playing, a GitHub contributions heatmap, and data-driven content.
+A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. It features a dark-first refined aesthetic, Geist typography, light/dark theme switching, real routes, live ListenBrainz music features, a GitHub contributions heatmap, and data-driven content.
 
 ## Features
 
-- **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`.
+- **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`, `/listening`.
 - **Refined minimal UI** — Dark-first design with subtle grid/atmosphere background, soft surfaces, scroll progress, and polished spacing.
 - **Light/Dark theme** — Theme toggle with persisted preference, early theme bootstrap in `index.html`, and smooth theme transitions.
 - **Typography system** — Geist Variable for body/headings and Geist Mono for labels, technical details, and UI accents.
-- **Pill navigation** — Animated active pill navigation on desktop, with an accessible responsive mobile menu.
-- **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with loading/error states and a YouTube Music search link.
+- **Responsive navigation** — Animated active pill navigation on desktop, with a mobile bottom floating pill bar (icons + labels) and safe-area support.
+- **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with live/recent states, freshness cues, richer track metadata, click-through links, 30s iTunes preview (when available), retry/error states, and recent-track dropdown.
+- **Listening page** — Dedicated `/listening` page with now playing, recent listens, ListenBrainz listening stats (week/month/year/all time), and a shareable SVG status embed.
+- **Music stats & status APIs** — `/api/music-stats` for top artists/tracks/releases and `/api/music-status` for a shareable live SVG now-playing badge.
 - **GitHub contributions** — Home page heatmap showing the current year’s GitHub contributions (auto-updates as the year changes).
 - **Data-driven content** — Profile, about, experience, grouped tech stack, quotes, and projects live in `src/data/`.
 - **Motion & accessibility** — Subtle reveal animations, reduced-motion support, skip link, focus styles, semantic landmarks, and keyboard-friendly navigation.
@@ -32,25 +34,27 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 ```text
 .
 ├── api/
-│   └── nowplaying.js          # Vercel serverless ListenBrainz proxy
+│   ├── nowplaying.js          # Vercel serverless ListenBrainz now-playing proxy
+│   ├── music-stats.js         # Vercel serverless ListenBrainz stats proxy
+│   └── music-status.js        # Shareable SVG now-playing/status badge
 ├── public/
 │   ├── assets/                # Images, icons, resume, static files
 │   ├── manifest.json
 │   ├── robots.txt
 │   └── sitemap.xml
 ├── src/
-│   ├── components/            # UI components (Navbar, Footer, cards, widgets, etc.)
+│   ├── components/            # UI components (Navbar, Footer, NowPlaying, MusicPill, etc.)
 │   ├── data/                  # Editable content (site.js, projects.js)
 │   ├── hooks/                 # Theme, now playing, timezone hooks
 │   ├── lib/                   # Utilities and motion tokens
-│   ├── pages/                 # Route pages (Home, About, Projects)
+│   ├── pages/                 # Route pages (Home, About, Projects, Listening)
 │   ├── utils/                 # Music/audio helpers
 │   ├── App.jsx                # Routes/app shell wiring
 │   ├── index.css              # Theme tokens and global styles
 │   └── main.jsx               # App entry
 ├── index.html
 ├── vercel.json
-└── vite.config.js
+└── vite.config.js             # Vite config + local dev API handlers
 ```
 
 ## Getting Started
@@ -70,7 +74,7 @@ npm install
 
 ### Environment variables
 
-No API key is required for the ListenBrainz now-playing feature. The ListenBrainz username is configured in `api/nowplaying.js` and `vite.config.js`.
+No API key is required for ListenBrainz features. The ListenBrainz username is configured in `api/nowplaying.js`, `api/music-stats.js`, `api/music-status.js`, and `vite.config.js`. Also The iTunes lookup used for cover art/preview metadata is public and requires no key.
 
 ### Run locally
 
@@ -123,11 +127,12 @@ The Experience section appears automatically when the array has entries.
 2. Import the project in Vercel.
 3. Deploy.
 
-`vercel.json` includes SPA rewrites so `/about` and `/projects` work on refresh/direct load.
+`vercel.json` includes SPA rewrites so `/about`, `/projects`, and `/listening` work on refresh/direct load.
 
 ## Notes
 
-- The browser calls `/api/nowplaying`, which fetches public ListenBrainz data server-side.
+- The browser calls `/api/nowplaying`, `/api/music-stats`, and `/api/music-status`; these endpoints fetch public ListenBrainz data server-side and are also handled by local Vite dev/preview middleware.
+- Now Playing enriches tracks with iTunes cover art and preview URLs when available.
 - GitHub contributions are fetched client-side from the public GitHub contributions API and show the current year automatically.
 - `backup/pre-remake/` contains a local backup from before the remake and is gitignored.
 
