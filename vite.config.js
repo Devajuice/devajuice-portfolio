@@ -82,7 +82,7 @@ function musicStatsDevApi() {
       const base = `https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(LISTENBRAINZ_USERNAME)}`;
       const fetchStats = async (path) => {
         const r = await fetch(`${base}/${path}?range=${encodeURIComponent(safeRange)}&count=5`, { headers: { Accept: "application/json" } });
-        if (r.status === 204) return null;
+        if (r.status === 204 || r.status === 429) return null;
         if (!r.ok) throw new Error(`ListenBrainz stats request failed (${r.status})`);
         return r.json();
       };

@@ -2,6 +2,8 @@ import { sendHtmlError } from './_lib/error-page.js';
 
 const LISTENBRAINZ_USERNAME = 'Devajuice';
 const ENDPOINT = '/api/nowplaying';
+const CACHE_TTL_MS = 30_000;
+let cache = null; // { data, ts }
 
 function fail(req, res, status, { title, message, cause, detail, hint }) {
   const sentPage = sendHtmlError(res, req, {
@@ -77,6 +79,11 @@ export default async function handler(req, res) {
   const rawLimit = Number.parseInt(req.query?.limit, 10);
   const limit = Number.isFinite(rawLimit) ? Math.min(10, Math.max(1, rawLimit)) : 5;
 
+  if (cache && Date.now() - cache.ts < CACHE_TTL_MS && (cache.limit ?? 0) >= limit) {
+    res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
+    return res.status(200).json(cache.data);
+  }
+
   try {
     const [playingRes, listensRes] = await Promise.all([
       fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ_USERNAME)}/playing-now`, {
@@ -88,6 +95,11 @@ export default async function handler(req, res) {
       ),
     ]);
 
+    if (playingRes.status === 429 || listensRes.status === 429) {
+      const err = new Error('ListenBrainz rate limited');
+      err.status = 429;
+      throw err;
+    }
     if (!playingRes.ok) throw new Error(`ListenBrainz playing-now responded with ${playingRes.status}`);
     if (!listensRes.ok) throw new Error(`ListenBrainz listens responded with ${listensRes.status}`);
 
@@ -108,26 +120,28 @@ export default async function handler(req, res) {
     }
 
     if (tracks.length === 0) {
+      const data = { isLive: false, name: '', artist: '', album: '', art: '', url: '', recentTracks: [], updatedAt: Date.now() };
+      cache = { data, ts: Date.now(), limit };
       res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=300');
-      return res.status(200).json({
-        isLive: false,
-        name: '',
-        artist: '',
-        album: '',
-        art: '',
-        recentTracks: [],
-        updatedAt: Date.now(),
-      });
+      return res.status(200).json(data);
     }
 
     const current = tracks[0];
+    const data = { ...current, recentTracks: tracks, updatedAt: Date.now() };
+    cache = { data, ts: Date.now(), limit };
     res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
-    return res.status(200).json({
-      ...current,
-      recentTracks: tracks,
-      updatedAt: Date.now(),
-    });
+    return res.status(200).json(data);
   } catch (e) {
+    if (cache?.data) {
+      res.setHeader('Cache-Control', 's-maxage=15, stale-while-revalidate=120');
+      return res.status(200).json({ ...cache.data, stale: true });
+    }
+    if (e?.status === 429) {
+      res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
+      return res.status(200).json({
+        isLive: false, name: '', artist: '', album: '', art: '', url: '', recentTracks: [], updatedAt: Date.now(), stale: true,
+      });
+    }
     return fail(req, res, 502, {
       title: 'Music service is unreachable',
       message: 'The now-playing service could not complete its request to ListenBrainz.',
