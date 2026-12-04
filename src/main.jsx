@@ -16,3 +16,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </HelmetProvider>
   </React.StrictMode>
 );
+
+// Fade out the initial HTML loader once the app has mounted.
+requestAnimationFrame(() => {
+  const loader = document.getElementById('app-loader');
+  if (!loader) return;
+  loader.classList.add('is-hidden');
+  const remove = () => loader.remove();
+  loader.addEventListener('transitionend', remove, { once: true });
+  window.setTimeout(remove, 450);
+});

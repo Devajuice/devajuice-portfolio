@@ -6,15 +6,16 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 
 - **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`, `/listening`.
 - **Refined minimal UI** — Dark-first design with subtle grid/atmosphere background, soft surfaces, scroll progress, and polished spacing.
-- **Light/Dark theme** — Theme toggle with persisted preference, early theme bootstrap in `index.html`, and smooth theme transitions.
+- **Light/Dark theme** — Theme toggle with persisted preference, early theme bootstrap in `index.html`, and a smooth circular View Transitions reveal animation.
 - **Typography system** — Geist Variable for body/headings and Geist Mono for labels, technical details, and UI accents.
-- **Responsive navigation** — Animated active pill navigation on desktop, with a mobile bottom floating pill bar (icons + labels) and safe-area support.
+- **Responsive navigation** — Animated active pill navigation on desktop, and a mobile bottom floating pill bar (icons + labels) with a liquid-glass indicator that supports drag/swipe and smooth press switching, plus safe-area support.
 - **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with live/recent states, freshness cues, richer track metadata, click-through links, 30s iTunes preview (when available), retry/error states, and recent-track dropdown.
 - **Listening page** — Dedicated `/listening` page with now playing, recent listens, ListenBrainz listening stats (week/month/year/all time), and a shareable SVG status embed.
 - **Music stats & status APIs** — `/api/music-stats` for top artists/tracks/releases and `/api/music-status` for a shareable live SVG now-playing badge.
 - **GitHub contributions** — Home page heatmap showing the current year’s GitHub contributions (auto-updates as the year changes).
 - **Data-driven content** — Profile, about, experience, grouped tech stack, quotes, and projects live in `src/data/`.
 - **Motion & accessibility** — Subtle reveal animations, reduced-motion support, skip link, focus styles, semantic landmarks, and keyboard-friendly navigation.
+- **Loading screen** — Lightweight themed HTML loader (shows before the app mounts, then fades out).
 - **SEO/crawler basics** — Metadata, Open Graph/Twitter tags, JSON-LD, robots.txt, sitemap, favicon links, and SPA rewrites.
 
 ## Tech Stack

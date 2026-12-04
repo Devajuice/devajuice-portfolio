@@ -287,11 +287,14 @@ img { max-width: 100%; display: block; }
 .page-enter { animation: fade-in 0.42s cubic-bezier(.22,1,.36,1); }
 .quote-swap { animation: quote-swap .5s cubic-bezier(.22,1,.36,1); }
 
-.theme-transition,
-.theme-transition *,
-.theme-transition *::before,
-.theme-transition *::after {
-  transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease, box-shadow .35s ease !important;
+/* Theme switch: circular reveal via View Transitions API (composited, smooth). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

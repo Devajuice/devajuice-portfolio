@@ -191,7 +191,7 @@ export const techStack = [
     items: [
       { name: 'Git', icon: 'https://cdn.simpleicons.org/git' },
       { name: 'GitHub', icon: 'https://cdn.simpleicons.org/github' },
-      { name: 'VS Code', icon: 'https://cdn.simpleicons.org/visualstudiocode' },
+      { name: 'VS Code', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg' },
       { name: 'Vercel', icon: 'https://cdn.simpleicons.org/vercel' },
     ],
   },
