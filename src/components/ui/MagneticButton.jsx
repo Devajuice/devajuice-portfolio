@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useSpring } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';

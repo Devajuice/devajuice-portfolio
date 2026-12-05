@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -105,6 +105,7 @@ export function PillNavigation({
               type="button"
               role="tab"
               aria-selected={active}
+              aria-current={active ? 'page' : undefined}
               aria-expanded={active && itemHasChildren ? submenuOpen : undefined}
               tabIndex={active ? 0 : -1}
               whileTap={reducedMotion ? undefined : { scale: 0.96 }}

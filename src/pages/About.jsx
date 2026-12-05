@@ -2,16 +2,31 @@ import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Send, ArrowDownToLine, MapPin, ChevronDown } from 'runeicons-react';
+import { Copy, Check } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, InstagramIcon, LastfmIcon, LibreFmIcon, ListenBrainzIcon } from '../components/BrandIcons';
 import { profile, about, experiences } from '../data/site';
 import Reveal from '../components/Reveal';
+import { useToast } from '../components/useToast';
 
 export default function About() {
   const [expandedGroups, setExpandedGroups] = useState({});
+  const [copied, setCopied] = useState(false);
   const reduced = useReducedMotion();
+  const showToast = useToast();
 
   const toggleGroup = (label) => {
     setExpandedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      showToast?.('Email copied to clipboard', 'success', 2200);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      showToast?.('Could not copy email', 'error', 2600);
+    }
   };
 
   return (
@@ -161,6 +176,10 @@ export default function About() {
           <p className="mt-4 inline-flex items-center gap-2 font-mono text-[12px] text-text-muted"><MapPin size={14} aria-hidden="true" /> {profile.location}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={`mailto:${profile.email}`} className="btn-primary focus-ring"><Send size={15} /> Email</a>
+            <button type="button" onClick={copyEmail} className="btn-secondary focus-ring" aria-label={copied ? 'Email copied' : 'Copy email address'}>
+              {copied ? <Check size={15} aria-hidden="true" className="text-live" /> : <Copy size={15} aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy email'}
+            </button>
             <a href={profile.resume} download={profile.resumeName} className="btn-secondary focus-ring"><ArrowDownToLine size={15} /> Resume</a>
             <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><GithubIcon className="h-4 w-4" /> GitHub</a>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><LinkedinIcon className="h-4 w-4" /> LinkedIn</a>

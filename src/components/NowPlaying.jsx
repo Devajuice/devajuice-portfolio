@@ -77,15 +77,6 @@ function PreviewButton({ previewUrl, trackName }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
-    }
-    setPlaying(false);
-    setError(false);
-  }, [previewUrl]);
-
   if (!previewUrl) return null;
 
   const toggle = async () => {
@@ -203,9 +194,10 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
   const [refreshing, setRefreshing] = useState(false);
   const rootRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isOpen = open && hasDropdown;
 
   useEffect(() => {
-    if (!open) return;
+    if (!isOpen) return;
     const onPointerDown = (e) => {
       if (rootRef.current?.contains(e.target)) return;
       setOpen(false);
@@ -219,11 +211,7 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [open]);
-
-  useEffect(() => {
-    if (!hasDropdown && open) setOpen(false);
-  }, [hasDropdown, open]);
+  }, [isOpen]);
 
   const handleRefresh = async () => {
     if (!onRefresh || refreshing) return;
@@ -345,7 +333,7 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
               </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {track && <PreviewButton previewUrl={track.previewUrl} trackName={track.name} />}
+                {track && <PreviewButton key={track.previewUrl || 'no-preview'} previewUrl={track.previewUrl} trackName={track.name} />}
                 {track && <TrackLink href={trackHref(track)}>YouTube Music <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
                 {track?.listenUrl && <TrackLink href={track.listenUrl}>ListenBrainz <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
                 {track?.musicbrainzUrl && <TrackLink href={track.musicbrainzUrl}>MusicBrainz <ExternalLink size={11} aria-hidden="true" /></TrackLink>}
@@ -386,12 +374,12 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
               onClick={() => setOpen((v) => !v)}
               whileTap={reducedMotion ? undefined : { scale: 0.94 }}
               className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface/70 text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
-              aria-label={open ? 'Hide recent tracks' : 'Show recent tracks'}
-              aria-expanded={open}
+              aria-label={isOpen ? 'Hide recent tracks' : 'Show recent tracks'}
+              aria-expanded={isOpen}
               aria-controls="recent-tracks-dropdown"
             >
               <motion.span
-                animate={{ rotate: open ? 180 : 0 }}
+                animate={{ rotate: isOpen ? 180 : 0 }}
                 transition={reducedMotion ? { duration: 0 } : motionTransitions.easeFast}
                 className="inline-flex"
               >
@@ -402,10 +390,10 @@ export default function NowPlaying({ music, onRefresh, className = '' }) {
         </div>
       </div>
 
-      {hasDropdown && !open && <span className="sr-only">Recently played</span>}
+      {hasDropdown && !isOpen && <span className="sr-only">Recently played</span>}
 
       <AnimatePresence initial={false}>
-        {open && hasDropdown && (
+        {isOpen && (
           <motion.div
             id="recent-tracks-dropdown"
             initial={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0, y: -4 }}

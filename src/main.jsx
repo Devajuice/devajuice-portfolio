@@ -5,13 +5,16 @@ import { HelmetProvider } from 'react-helmet-async';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import App from './App';
+import { ToastProvider } from './components/Toast';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>
       <BrowserRouter>
-        <App />
+        <ToastProvider>
+          <App />
+        </ToastProvider>
       </BrowserRouter>
     </HelmetProvider>
   </React.StrictMode>

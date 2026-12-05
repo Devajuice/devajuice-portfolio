@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ChevronRight, ArrowDownToLine, Send, MapPin, Clock } from 'runeicons-react';
+import { Copy, Check } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, InstagramIcon, LastfmIcon, LibreFmIcon, ListenBrainzIcon } from '../components/BrandIcons';
 import { profile, about, experiences, techStack } from '../data/site';
 import { useTimezone } from '../hooks';
@@ -9,6 +11,8 @@ import NowPlaying from '../components/NowPlaying';
 import ProjectCard from '../components/ProjectCard';
 import GitHubActivity from '../components/GitHubActivity';
 import Reveal from '../components/Reveal';
+import { DotShader } from '../components/ui/DotShader';
+import { useToast } from '../components/useToast';
 
 function Section({ eyebrow, title, action, children, className = '' }) {
   return (
@@ -29,6 +33,20 @@ const iconLinkClass = 'focus-ring muted-link inline-flex rounded-lg p-2 transiti
 
 export default function Home({ music, onRefreshMusic }) {
   const timezone = useTimezone();
+  const showToast = useToast();
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      showToast?.('Email copied to clipboard', 'success', 2200);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      showToast?.('Could not copy email', 'error', 2600);
+    }
+  };
+
   return (
     <>
       <Helmet>
@@ -36,8 +54,23 @@ export default function Home({ music, onRefreshMusic }) {
         <meta name="description" content={profile.headline} />
       </Helmet>
 
-      <section className="pb-10 pt-2 sm:pb-14 sm:pt-4">
-        <div className="grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-12">
+      <section className="relative pb-10 pt-2 sm:pb-14 sm:pt-4">
+        <div className="absolute -inset-x-6 -top-8 bottom-0 z-0 overflow-hidden rounded-[2rem]" aria-hidden="true">
+          <DotShader
+            className="h-full w-full opacity-70 dark:opacity-90"
+            dotColor="rgba(128, 128, 128, 0.14)"
+            accentColor="rgba(110, 190, 140, 0.42)"
+            dotSize={1}
+            spacing={30}
+            cursorRadius={150}
+            distortionStrength={0.18}
+            maxScale={1.55}
+            waveIntensity={0.12}
+            speed={0.5}
+            overlay={true}
+          />
+        </div>
+        <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-12">
           <Reveal className="order-2 max-w-2xl md:order-1" y={16}>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-3 py-1 font-mono text-[11px] tracking-[0.04em] text-text-muted">
               <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -94,7 +127,7 @@ export default function Home({ music, onRefreshMusic }) {
                   alt={`${profile.name} portrait`}
                   className="h-full w-full object-cover object-[center_20%] grayscale transition duration-500 ease-out [@media(hover:hover)]:hover:scale-[1.03] [@media(hover:hover)]:hover:grayscale-0"
                   loading="eager"
-                  fetchpriority="high"
+                  fetchPriority="high"
                   decoding="async"
                 />
               </div>
@@ -182,6 +215,10 @@ export default function Home({ music, onRefreshMusic }) {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={`mailto:${profile.email}`} className="btn-primary focus-ring"><Send size={15} /> Email me</a>
+            <button type="button" onClick={copyEmail} className="btn-secondary focus-ring" aria-label={copied ? 'Email copied' : 'Copy email address'}>
+              {copied ? <Check size={15} aria-hidden="true" className="text-live" /> : <Copy size={15} aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy email'}
+            </button>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><LinkedinIcon className="h-4 w-4" /> LinkedIn</a>
             <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-secondary focus-ring"><GithubIcon className="h-4 w-4" /> GitHub</a>
           </div>

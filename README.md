@@ -4,17 +4,21 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 
 ## Features
 
-- **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`, `/listening`.
+- **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`, `/listening`, `/uses`.
 - **Refined minimal UI** — Dark-first design with subtle grid/atmosphere background, soft surfaces, scroll progress, and polished spacing.
+- **Subtle live hero** — Low-opacity animated dot-field background in the hero (ambient motion + light cursor response), with reduced-motion support.
 - **Light/Dark theme** — Theme toggle with persisted preference, early theme bootstrap in `index.html`, and a smooth circular View Transitions reveal animation.
 - **Typography system** — Geist Variable for body/headings and Geist Mono for labels, technical details, and UI accents.
 - **Responsive navigation** — Animated active pill navigation on desktop, and a mobile bottom floating pill bar (icons + labels) with a liquid-glass indicator that supports drag/swipe and smooth press switching, plus safe-area support.
 - **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with live/recent states, freshness cues, richer track metadata, click-through links, 30s iTunes preview (when available), retry/error states, and recent-track dropdown.
 - **Listening page** — Dedicated `/listening` page with now playing, recent listens, ListenBrainz listening stats (week/month/year/all time), and a shareable SVG status embed.
+- **Uses page** — A simple `/uses` page for the tools, software, and setup behind the site.
 - **Music stats & status APIs** — `/api/music-stats` for top artists/tracks/releases and `/api/music-status` for a shareable live SVG now-playing badge.
 - **GitHub contributions** — Home page heatmap showing the current year’s GitHub contributions (auto-updates as the year changes).
 - **Data-driven content** — Profile, about, experience, grouped tech stack, quotes, and projects live in `src/data/`.
+- **Micro-interactions** — Copy-email action with toast feedback and a back-to-top button.
 - **Motion & accessibility** — Subtle reveal animations, reduced-motion support, skip link, focus styles, semantic landmarks, and keyboard-friendly navigation.
+- **Quality checks** — ESLint flat config and a GitHub Actions CI workflow that runs lint and build on pushes/PRs.
 - **Loading screen** — Lightweight themed HTML loader (shows before the app mounts, then fades out).
 - **SEO/crawler basics** — Metadata, Open Graph/Twitter tags, JSON-LD, robots.txt, sitemap, favicon links, and SPA rewrites.
 
@@ -34,6 +38,8 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 
 ```text
 .
+├── .github/workflows/
+│   └── ci.yml                 # Lint + build checks on push/PR
 ├── api/
 │   ├── nowplaying.js          # Vercel serverless ListenBrainz now-playing proxy
 │   ├── music-stats.js         # Vercel serverless ListenBrainz stats proxy
@@ -48,11 +54,12 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 │   ├── data/                  # Editable content (site.js, projects.js)
 │   ├── hooks/                 # Theme, now playing, timezone hooks
 │   ├── lib/                   # Utilities and motion tokens
-│   ├── pages/                 # Route pages (Home, About, Projects, Listening)
+│   ├── pages/                 # Route pages (Home, About, Projects, Listening, Uses)
 │   ├── utils/                 # Music/audio helpers
 │   ├── App.jsx                # Routes/app shell wiring
 │   ├── index.css              # Theme tokens and global styles
 │   └── main.jsx               # App entry
+├── eslint.config.js           # ESLint flat config
 ├── index.html
 ├── vercel.json
 └── vite.config.js             # Vite config + local dev API handlers

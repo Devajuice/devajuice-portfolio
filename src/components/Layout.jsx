@@ -3,8 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import ScrollProgress from './ScrollProgress';
+import BackToTop from './BackToTop';
 
-export default function Layout({ theme, toggleTheme, music, onRefreshMusic }) {
+export default function Layout({ theme, toggleTheme, music }) {
   const location = useLocation();
   const outlet = useOutlet();
   const reducedMotion = useReducedMotion();
@@ -33,6 +34,7 @@ export default function Layout({ theme, toggleTheme, music, onRefreshMusic }) {
         </motion.main>
       </AnimatePresence>
       <Footer music={music} />
+      <BackToTop />
     </div>
   );
 }
