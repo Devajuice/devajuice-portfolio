@@ -25,6 +25,49 @@ function pickArt(trackMetadata = {}) {
   return '';
 }
 
+function toItunesArt(url) {
+  return url ? url.replace(/\d+x\d+bb/, '600x600bb') : '';
+}
+
+function scoreItunesResult(r, artist, name) {
+  let score = 0;
+  const ra = (r.artistName || '').toLowerCase();
+  const rc = (r.collectionName || r.trackName || '').toLowerCase();
+  const al = artist.toLowerCase();
+  const nl = name.toLowerCase();
+  if (ra === al) score += 2;
+  else if (ra.includes(al) || al.includes(ra)) score += 1;
+  if (nl) {
+    if (rc === nl) score += 2;
+    else if (rc.includes(nl) || nl.includes(rc)) score += 1;
+  }
+  return score;
+}
+
+async function fetchItunesArt(artist, name, album = '') {
+  const query = [artist, album || name].filter(Boolean).join(' ').trim();
+  if (!query) return '';
+  try {
+    const ac = new AbortController();
+    const id = setTimeout(() => ac.abort(), 4000);
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=${album ? 'album' : 'musicTrack'}&limit=5`;
+    const res = await fetch(url, { signal: ac.signal, headers: { Accept: 'application/json' } });
+    clearTimeout(id);
+    if (!res.ok) return '';
+    const data = await res.json();
+    const results = Array.isArray(data?.results) ? data.results : [];
+    if (!results.length) return '';
+    const best = results
+      .map((r) => ({ r, score: scoreItunesResult(r, artist, album || name) }))
+      .sort((a, b) => b.score - a.score)[0];
+    if (!best?.r?.artworkUrl100) return '';
+    if (best.score <= 0 && results.length > 1) return '';
+    return toItunesArt(best.r.artworkUrl100);
+  } catch {
+    return '';
+  }
+}
+
 async function fetchImageAsDataUri(url) {
   if (!url) return '';
   try {
@@ -95,7 +138,13 @@ async function getCurrent() {
     const playingListen = playingData?.payload?.listens?.[0];
     if (playingData?.payload?.playing_now && playingListen) {
       const md = playingListen.track_metadata || {};
-      track = { isLive: true, name: md.track_name || 'Unknown Track', artist: md.artist_name || 'Unknown Artist', art: pickArt(md) };
+      track = {
+        isLive: true,
+        name: md.track_name || 'Unknown Track',
+        artist: md.artist_name || 'Unknown Artist',
+        album: md.release_name || '',
+        art: pickArt(md),
+      };
     }
   }
 
@@ -104,7 +153,13 @@ async function getCurrent() {
     const listen = listensData?.payload?.listens?.[0];
     if (listen) {
       const md = listen.track_metadata || {};
-      track = { isLive: false, name: md.track_name || 'Unknown Track', artist: md.artist_name || 'Unknown Artist', art: pickArt(md) };
+      track = {
+        isLive: false,
+        name: md.track_name || 'Unknown Track',
+        artist: md.artist_name || 'Unknown Artist',
+        album: md.release_name || '',
+        art: pickArt(md),
+      };
     }
   }
 
@@ -112,8 +167,12 @@ async function getCurrent() {
     throw new Error(`ListenBrainz upstream ${playingRes.status}/${listensRes.status}`);
   }
 
-  const base = track || { isLive: false, name: 'No recent track', artist: 'ListenBrainz', art: '' };
-  const artData = await fetchImageAsDataUri(base.art);
+  const base = track || { isLive: false, name: 'No recent track', artist: 'ListenBrainz', art: '', album: '' };
+  let artData = await fetchImageAsDataUri(base.art);
+  if (!artData) {
+    const itunesArt = await fetchItunesArt(base.artist, base.name, base.album);
+    artData = await fetchImageAsDataUri(itunesArt);
+  }
   return { ...base, artData };
 }
 
