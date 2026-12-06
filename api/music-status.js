@@ -87,14 +87,14 @@ async function fetchImageAsDataUri(url) {
 
 function renderSvg(track) {
   const status = track.isLive ? 'Listening now' : 'Last played';
-  const title = truncate(track.name, track.artData ? 28 : 36);
-  const subtitle = truncate(track.artist, track.artData ? 32 : 40);
+  const title = truncate(track.name, track.artData ? 26 : 36);
+  const subtitle = truncate(track.artist, track.artData ? 30 : 40);
   const statusColor = track.isLive ? '#4ade80' : '#9196a0';
   const artX = 12;
   const artY = 10;
   const artSize = 44;
-  const textX = track.artData ? 66 : 34;
-  const dotX = track.artData ? 54 : 22;
+  const textX = track.artData ? 80 : 34;
+  const dotX = track.artData ? 68 : 22;
 
   const dot = track.isLive
     ? `<circle cx="${dotX}" cy="24" r="4" fill="${statusColor}"><animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/></circle>`
