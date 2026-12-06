@@ -11,7 +11,6 @@ import NowPlaying from '../components/NowPlaying';
 import ProjectCard from '../components/ProjectCard';
 import GitHubActivity from '../components/GitHubActivity';
 import Reveal from '../components/Reveal';
-import { DotShader } from '../components/ui/DotShader';
 import { useToast } from '../components/useToast';
 
 function Section({ eyebrow, title, action, children, className = '' }) {
@@ -54,23 +53,8 @@ export default function Home({ music, onRefreshMusic }) {
         <meta name="description" content={profile.headline} />
       </Helmet>
 
-      <section className="relative pb-10 pt-2 sm:pb-14 sm:pt-4">
-        <div className="absolute -inset-x-6 -top-8 bottom-0 z-0 overflow-hidden rounded-[2rem]" aria-hidden="true">
-          <DotShader
-            className="h-full w-full opacity-70 dark:opacity-90"
-            dotColor="rgba(128, 128, 128, 0.14)"
-            accentColor="rgba(110, 190, 140, 0.42)"
-            dotSize={1}
-            spacing={30}
-            cursorRadius={150}
-            distortionStrength={0.18}
-            maxScale={1.55}
-            waveIntensity={0.12}
-            speed={0.5}
-            overlay={true}
-          />
-        </div>
-        <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-12">
+      <section className="pb-10 pt-2 sm:pb-14 sm:pt-4">
+        <div className="grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-12">
           <Reveal className="order-2 max-w-2xl md:order-1" y={16}>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-3 py-1 font-mono text-[11px] tracking-[0.04em] text-text-muted">
               <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -118,7 +102,7 @@ export default function Home({ music, onRefreshMusic }) {
             </div>
           </Reveal>
 
-          <Reveal className="order-1 mx-auto md:order-2 md:mx-0" delay={0.08} y={10}>
+          <Reveal className="order-1 mx-auto p-3 md:order-2 md:mx-0" delay={0.08} y={10}>
             <div className="relative">
               <div aria-hidden="true" className="absolute -inset-3 rounded-full border border-border/50" />
               <div className="h-32 w-32 overflow-hidden rounded-full border border-border bg-surface shadow-md sm:h-40 sm:w-40 md:h-48 md:w-48">
