@@ -14,7 +14,6 @@ export const profile = {
   instagram: 'https://instagram.com/devajuice',
   siteUrl: 'https://devajuice.com',
   listenbrainzUser: 'Devajuice',
-  lastfm: 'https://www.last.fm/user/devajuice',
   librefm: 'https://libre.fm/user/devajuice',
   listenbrainz: 'https://listenbrainz.org/user/Devajuice/',
 };

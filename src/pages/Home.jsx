@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ChevronRight, ArrowDownToLine, Send, MapPin, Clock } from 'runeicons-react';
 import { Copy, Check } from 'lucide-react';
-import { GithubIcon, LinkedinIcon, InstagramIcon, LastfmIcon, LibreFmIcon, ListenBrainzIcon } from '../components/BrandIcons';
+import { GithubIcon, LinkedinIcon, InstagramIcon, LibreFmIcon, ListenBrainzIcon } from '../components/BrandIcons';
 import { profile, about, experiences, techStack } from '../data/site';
 import { useTimezone } from '../hooks';
 import { featuredProjects } from '../data/projects';
@@ -85,7 +85,6 @@ export default function Home({ music, onRefreshMusic }) {
                 <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={iconLinkClass}><GithubIcon className="h-[18px] w-[18px]" /></a>
                 <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={iconLinkClass}><LinkedinIcon className="h-[18px] w-[18px]" /></a>
                 <a href={profile.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={iconLinkClass}><InstagramIcon className="h-[18px] w-[18px]" /></a>
-                <a href={profile.lastfm} target="_blank" rel="noopener noreferrer" aria-label="Last.fm" className={iconLinkClass}><LastfmIcon className="h-[18px] w-[18px]" /></a>
                 <a href={profile.librefm} target="_blank" rel="noopener noreferrer" aria-label="Libre.fm" className={iconLinkClass}><LibreFmIcon className="h-[18px] w-[18px]" /></a>
                 <a href={profile.listenbrainz} target="_blank" rel="noopener noreferrer" aria-label="ListenBrainz" className={iconLinkClass}><ListenBrainzIcon className="h-[18px] w-[18px]" /></a>
               </div>

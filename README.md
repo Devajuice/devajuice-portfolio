@@ -4,15 +4,15 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 
 ## Features
 
-- **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`, `/listening`, `/uses`.
-- **Refined minimal UI** — Dark-first design with subtle grid/atmosphere background, soft surfaces, scroll progress, and polished spacing.
-- **Subtle live hero** — Low-opacity animated dot-field background in the hero (ambient motion + light cursor response), with reduced-motion support.
+- **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`, `/listening`.
+- **Refined minimal UI** — Dark-first design with soft surfaces, scroll progress, polished spacing, and a theme-fitting animated background.
+- **Reactive background** — Desktop: interactive dot-field with a cursor spotlight/glow and click ripples (random accent color on each reload). Mobile: separate parallax background (accent layers/rings/grid that shift with scroll/touch) with tap ripples. Respects reduced-motion preferences.
 - **Light/Dark theme** — Theme toggle with persisted preference, early theme bootstrap in `index.html`, and a smooth circular View Transitions reveal animation.
 - **Typography system** — Geist Variable for body/headings and Geist Mono for labels, technical details, and UI accents.
 - **Responsive navigation** — Animated active pill navigation on desktop, and a mobile bottom floating pill bar (icons + labels) with a liquid-glass indicator that supports drag/swipe and smooth press switching, plus safe-area support.
-- **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with live/recent states, freshness cues, richer track metadata, click-through links, 30s iTunes preview (when available), retry/error states, and recent-track dropdown.
+- **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with live/recent states, freshness cues, richer track metadata, click-through links, 30s iTunes preview (when available), retry/error states, and recent-track dropdown. Keeps the last played track visible on transient failures instead of getting stuck loading.
 - **Listening page** — Dedicated `/listening` page with now playing, recent listens, ListenBrainz listening stats (week/month/year/all time), and a shareable SVG status embed.
-- **Uses page** — A simple `/uses` page for the tools, software, and setup behind the site.
+- **About page “Uses” section** — Tools, software, and setup details live on the About page (no separate Uses route).
 - **Music stats & status APIs** — `/api/music-stats` for top artists/tracks/releases and `/api/music-status` for a shareable live SVG now-playing badge.
 - **GitHub contributions** — Home page heatmap showing the current year’s GitHub contributions (auto-updates as the year changes).
 - **Data-driven content** — Profile, about, experience, grouped tech stack, quotes, and projects live in `src/data/`.
@@ -54,8 +54,8 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 │   ├── data/                  # Editable content (site.js, projects.js)
 │   ├── hooks/                 # Theme, now playing, timezone hooks
 │   ├── lib/                   # Utilities and motion tokens
-│   ├── pages/                 # Route pages (Home, About, Projects, Listening, Uses)
-│   ├── utils/                 # Music/audio helpers
+│   ├── pages/                 # Route pages (Home, About, Projects, Listening)
+│   ├── utils/                 # Music/now-playing helpers
 │   ├── App.jsx                # Routes/app shell wiring
 │   ├── index.css              # Theme tokens and global styles
 │   └── main.jsx               # App entry

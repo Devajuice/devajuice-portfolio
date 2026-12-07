@@ -4,7 +4,6 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/Projects';
 import Listening from './pages/Listening';
-import Uses from './pages/Uses';
 import { useTheme } from './hooks/useTheme';
 import { useNowPlaying } from './hooks/useNowPlaying';
 
@@ -19,7 +18,6 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/listening" element={<Listening music={music} onRefreshMusic={refreshMusic} />} />
-        <Route path="/uses" element={<Uses />} />
         <Route path="*" element={<Home music={music} onRefreshMusic={refreshMusic} />} />
       </Route>
     </Routes>

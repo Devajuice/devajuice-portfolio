@@ -438,6 +438,29 @@ export function DotShader({
     reducedMotion,
   ]);
 
+  useEffect(() => {
+    if (!interactive || reducedMotion) return;
+    const onMove = (e) => {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      mouseTargetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    const onLeave = () => {
+      mouseTargetRef.current = { x: -9999, y: -9999 };
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onMove, { passive: true });
+    window.addEventListener('pointerleave', onLeave);
+    window.addEventListener('blur', onLeave);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onMove);
+      window.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('blur', onLeave);
+    };
+  }, [interactive, reducedMotion]);
+
   return (
     <div
       ref={containerRef}

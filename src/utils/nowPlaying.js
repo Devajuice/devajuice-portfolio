@@ -111,9 +111,9 @@ async function enrichTrack(track) {
   };
 }
 
-export async function fetchNowPlaying({ limit = 5 } = {}) {
+export async function fetchNowPlaying({ limit = 5, force = false } = {}) {
   const safeLimit = Number.isFinite(limit) ? Math.min(10, Math.max(1, limit)) : 5;
-  if (_cache) {
+  if (!force && _cache) {
     const ttl = _cache.isLive ? LIVE_TTL : RECENT_TTL;
     if (Date.now() - _cache.ts < ttl && _cache.limit >= safeLimit) return _cache.data;
   }
@@ -164,6 +164,9 @@ async function _doFetch(limit) {
     _cache = { data: result, ts: Date.now(), isLive: result.isLive, limit };
     return result;
   } catch {
+    if (_cache?.data && !_cache.data.error) {
+      return { ..._cache.data, isLive: false, stale: true };
+    }
     return { error: true, recentTracks: [], updatedAt: Date.now() };
   }
 }

@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sun, Moon, Terminal } from 'runeicons-react';
-import { Home, User, FolderKanban, Music, Laptop } from 'lucide-react';
+import { Home, User, FolderKanban, Music } from 'lucide-react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { profile } from '../data/site';
@@ -13,7 +13,6 @@ const navItems = [
   { id: '/about', label: 'About', icon: User },
   { id: '/projects', label: 'Projects', icon: FolderKanban },
   { id: '/listening', label: 'Listening', icon: Music },
-  { id: '/uses', label: 'Uses', icon: Laptop },
 ];
 
 export default function Navbar({ theme, toggleTheme, music }) {

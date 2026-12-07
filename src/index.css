@@ -123,30 +123,154 @@ img { max-width: 100%; display: block; }
   margin-inline: auto;
 }
 
-/* Atmospheric background: subtle grid + depth + grain */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-text) 3.5%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-text) 3.5%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 100%);
+/* Theme background: interactive dot field + cursor spotlight */
+.site-bg {
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-bg);
 }
 
-.bg-atmosphere {
+.site-bg__base {
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(ellipse 70% 45% at 50% 0%, color-mix(in srgb, var(--color-text) 4%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 50% at 50% 100%, color-mix(in srgb, var(--color-text) 2%, transparent), transparent 70%);
+    radial-gradient(ellipse 75% 55% at 50% -5%, color-mix(in srgb, var(--color-text) 5%, transparent), transparent 72%),
+    radial-gradient(ellipse 55% 45% at 85% 85%, color-mix(in srgb, var(--color-live) 7%, transparent), transparent 72%),
+    radial-gradient(ellipse 45% 40% at 10% 70%, color-mix(in srgb, var(--color-text) 3%, transparent), transparent 72%);
+}
+:root[data-theme='dark'] .site-bg__base {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% -5%, color-mix(in srgb, var(--color-text) 6%, transparent), transparent 72%),
+    radial-gradient(ellipse 55% 45% at 85% 85%, color-mix(in srgb, var(--color-live) 8%, transparent), transparent 72%),
+    radial-gradient(ellipse 45% 40% at 10% 70%, color-mix(in srgb, #8fb7ff 4%, transparent), transparent 72%);
 }
 
-.bg-noise {
-  opacity: 0.035;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.mouse-spotlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(42rem, 72vw);
+  height: min(42rem, 72vw);
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at center,
+      var(--spot-glow, color-mix(in srgb, var(--color-live) 20%, transparent)) 0%,
+      var(--spot-soft, color-mix(in srgb, var(--color-live) 10%, transparent)) 24%,
+      color-mix(in srgb, var(--color-text) 4%, transparent) 42%,
+      transparent 72%
+    );
+  filter: blur(18px);
+  opacity: 0.9;
+  will-change: transform;
+  transform: translate3d(50vw, 28vh, 0) translate(-50%, -50%);
 }
-:root[data-theme='dark'] .bg-noise { opacity: 0.04; }
+:root[data-theme='dark'] .mouse-spotlight {
+  opacity: 1;
+}
+
+.site-bg__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 35%, transparent 0%, color-mix(in srgb, var(--color-bg) 10%, transparent) 60%, color-mix(in srgb, var(--color-bg) 34%, transparent) 100%);
+}
+
+/* Mobile-only parallax background */
+.mobile-parallax {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.mobile-parallax__layer {
+  position: absolute;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+.mobile-parallax__orb {
+  border-radius: 999px;
+  filter: blur(26px);
+  opacity: 0.85;
+}
+.mobile-parallax__orb--a {
+  top: 4%;
+  left: -10%;
+  width: min(22rem, 78vw);
+  height: min(22rem, 78vw);
+}
+.mobile-parallax__orb--b {
+  top: 42%;
+  right: -12%;
+  width: min(20rem, 72vw);
+  height: min(20rem, 72vw);
+}
+.mobile-parallax__ring {
+  border-radius: 999px;
+  border: 1px solid;
+  opacity: 0.55;
+  background: radial-gradient(circle at center, transparent 58%, color-mix(in srgb, var(--color-text) 2%, transparent) 100%);
+}
+.mobile-parallax__ring--a {
+  top: 14%;
+  right: 8%;
+  width: min(16rem, 58vw);
+  height: min(16rem, 58vw);
+}
+.mobile-parallax__ring--b {
+  bottom: 10%;
+  left: 6%;
+  width: min(18rem, 64vw);
+  height: min(18rem, 64vw);
+}
+.mobile-parallax__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-text) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-text) 5%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 15%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 15%, transparent 100%);
+  opacity: 0.45;
+}
+.mobile-parallax__fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--color-bg) 10%, transparent) 100%);
+}
+:root[data-theme='dark'] .mobile-parallax__orb {
+  opacity: 0.7;
+}
+:root[data-theme='dark'] .mobile-parallax__ring {
+  opacity: 0.4;
+}
 
 /* Scroll progress */
+.bg-click-ripple {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 220, 150, 0.45);
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0.95;
+  animation: click-ripple 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes click-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(10);
+    opacity: 0;
+  }
+}
+
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -312,14 +436,5 @@ img { max-width: 100%; display: block; }
   .glass-nav {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-  }
-
-  .bg-noise {
-    display: none !important;
-  }
-
-  .bg-grid {
-    mask-image: none !important;
-    -webkit-mask-image: none !important;
   }
 }
