@@ -286,10 +286,10 @@ export default defineConfig(() => ({
     rollupOptions: {
       output: {
         // Manual chunk splitting for better caching
-        manualChunks: {
-          vendor: ["react", "react-dom"],
-          utils: ["react-helmet-async"],
-          motion: ["framer-motion"],
+        manualChunks(id) {
+          if (id.includes("node_modules/react-dom/") || id.includes("node_modules/react/")) return "vendor";
+          if (id.includes("node_modules/react-helmet-async/")) return "utils";
+          if (id.includes("node_modules/framer-motion/")) return "motion";
         },
       },
     },
@@ -300,12 +300,8 @@ export default defineConfig(() => ({
     // Generate source maps only for non-production (can be disabled entirely)
     sourcemap: false,
 
-    // Minify with esbuild (faster than terser)
-    minify: "esbuild",
-
     // Optimize CSS
     cssCodeSplit: true,
-    cssMinify: "esbuild",
 
     // Report compressed size
     reportCompressedSize: true,
