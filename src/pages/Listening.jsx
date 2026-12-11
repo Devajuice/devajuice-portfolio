@@ -123,7 +123,44 @@ export default function Listening({ music, onRefreshMusic }) {
           </AnimatePresence>
         </Reveal>
 
-        <Reveal as="section" className="card p-5 sm:p-6" delay={0.12} aria-label="Shareable music status">
+        <Reveal as="section" className="card p-5 sm:p-6" delay={0.1} aria-label="Playlist">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="section-label">Playlist</p>
+              <h2 className="text-xl font-semibold tracking-tight text-text">Golden Mixtapes</h2>
+            </div>
+            <a
+              href="https://music.youtube.com/playlist?list=PLXd3ds-SIEMJfFfhlv2hpMwbzFwB3ambu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="focus-ring inline-flex items-center gap-1 rounded-md font-mono text-[12px] text-text-muted transition-colors hover:text-text"
+            >
+              Open on YouTube Music <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </div>
+          <div className="mt-4 flex items-center gap-4">
+            <a
+              href="https://music.youtube.com/playlist?list=PLXd3ds-SIEMJfFfhlv2hpMwbzFwB3ambu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="focus-ring shrink-0 overflow-hidden rounded-xl border border-border bg-surface-hover"
+              aria-label="Open Golden Mixtapes on YouTube Music"
+            >
+              <img
+                src="https://i.ytimg.com/pl_c/PLXd3ds-SIEMJfFfhlv2hpMwbzFwB3ambu/generated_thumbnail.jpg?sqp=CPXW7tgG-oaymwEUCKAEEKAEIABIWvqriqkDBBoCCAGi85f_AwYI5Yy72AY&rs=AMzJL3nXZhOI81ogSmBafJzkBOzbGsZQAw"
+                alt="Golden Mixtapes playlist cover"
+                className="h-20 w-20 object-cover sm:h-24 sm:w-24"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <p className="text-sm leading-relaxed text-text-muted">
+              A timeless collection of unforgettable classics and nostalgic favorites that never lose their shine. From soulful melodies to iconic throwbacks, press play and relive the golden moments of music.
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal as="section" className="card p-5 sm:p-6" delay={0.14} aria-label="Shareable music status">
           <p className="section-label">Share</p>
           <h2 className="text-xl font-semibold tracking-tight text-text">Shareable status</h2>
           <p className="mt-3 text-sm leading-relaxed text-text-muted">

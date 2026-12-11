@@ -6,12 +6,12 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 
 - **Multi-page routing** — Real routes with React Router: `/`, `/about`, `/projects`, `/listening`.
 - **Refined minimal UI** — Dark-first design with soft surfaces, scroll progress, polished spacing, and a theme-fitting animated background.
-- **Reactive background** — Desktop: interactive dot-field with a cursor spotlight/glow and click ripples (random accent color on each reload). Mobile: separate parallax background (accent layers/rings/grid that shift with scroll/touch) with tap ripples. Respects reduced-motion preferences.
+- **Ambient background** — Subtle themed dot-field with gentle ambient motion on desktop and a clean static backdrop on mobile. Respects reduced-motion preferences.
 - **Light/Dark theme** — Theme toggle with persisted preference, early theme bootstrap in `index.html`, and a smooth circular View Transitions reveal animation.
 - **Typography system** — Geist Variable for body/headings and Geist Mono for labels, technical details, and UI accents.
 - **Responsive navigation** — Animated active pill navigation on desktop, and a mobile bottom floating pill bar (icons + labels) with a liquid-glass indicator that supports drag/swipe and smooth press switching, plus safe-area support.
 - **Live Now Playing** — ListenBrainz current/recent track via `/api/nowplaying`, with live/recent states, freshness cues, richer track metadata, click-through links, 30s iTunes preview (when available), retry/error states, and recent-track dropdown. Keeps the last played track visible on transient failures instead of getting stuck loading.
-- **Listening page** — Dedicated `/listening` page with now playing, recent listens, ListenBrainz listening stats (week/month/year/all time), and a shareable SVG status embed.
+- **Listening page** — Dedicated `/listening` page with now playing, recent listens, ListenBrainz listening stats (week/month/year/all time), a featured YouTube Music playlist card, and a shareable SVG status embed.
 - **About page “Uses” section** — Tools, software, and setup details live on the About page (no separate Uses route).
 - **Music stats & status APIs** — `/api/music-stats` for top artists/tracks/releases and `/api/music-status` for a shareable live SVG now-playing badge.
 - **GitHub contributions** — Home page heatmap showing the current year’s GitHub contributions (auto-updates as the year changes).
@@ -25,7 +25,7 @@ A modern, minimal personal portfolio built with React, Vite, and Tailwind CSS. I
 ## Tech Stack
 
 - [React 18](https://react.dev/)
-- [Vite 5](https://vitejs.dev/)
+- [Vite 8](https://vitejs.dev/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [React Router](https://reactrouter.com/)
 - [Framer Motion](https://www.framer.com/motion/)
