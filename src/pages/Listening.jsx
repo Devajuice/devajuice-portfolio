@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
@@ -67,11 +68,19 @@ function TrackRow({ track, index, reduced }) {
   );
 }
 
+const INITIAL_VISIBLE_TRACKS = 10;
+
 export default function Listening({ music, onRefreshMusic }) {
   const tracks = Array.isArray(music?.recentTracks) ? music.recentTracks.filter((t) => t?.name) : [];
   const todayTracks = tracks.filter(isPlayedToday);
   const earlierTracks = tracks.filter((t) => !isPlayedToday(t));
   const hasToday = todayTracks.length > 0;
+  const [showAll, setShowAll] = useState(false);
+  const visibleToday = showAll ? todayTracks : todayTracks.slice(0, INITIAL_VISIBLE_TRACKS);
+  const remainingSlots = Math.max(0, INITIAL_VISIBLE_TRACKS - visibleToday.length);
+  const visibleEarlier = showAll ? earlierTracks : earlierTracks.slice(0, remainingSlots);
+  const hiddenCount = tracks.length - (visibleToday.length + visibleEarlier.length);
+  const hasMore = hiddenCount > 0;
   const statusUrl = '/api/music-status';
   const embedMarkdown = `![Now playing on ListenBrainz](${profile.siteUrl}/api/music-status)`;
   const reduced = useReducedMotion();
@@ -145,7 +154,7 @@ export default function Listening({ music, onRefreshMusic }) {
                 className="mt-5"
               >
                 <div className="divide-y divide-border/70">
-                  {(hasToday ? todayTracks : tracks).map((track, i) => (
+                  {(hasToday ? visibleToday : visibleEarlier).map((track, i) => (
                     <TrackRow
                       key={`${track.recordingMbid || track.name}-${track.artist}-${track.playedAt ?? 'live'}-${i}`}
                       track={track}
@@ -155,11 +164,11 @@ export default function Listening({ music, onRefreshMusic }) {
                   ))}
                 </div>
 
-                {hasToday && earlierTracks.length > 0 && (
+                {hasToday && visibleEarlier.length > 0 && (
                   <div className="mt-6">
                     <p className="mb-2 font-mono text-[11px] tracking-[0.06em] text-text-subtle uppercase">Earlier</p>
                     <div className="divide-y divide-border/70">
-                      {earlierTracks.map((track, i) => (
+                      {visibleEarlier.map((track, i) => (
                         <TrackRow
                           key={`${track.recordingMbid || track.name}-${track.artist}-${track.playedAt ?? 'live'}-earlier-${i}`}
                           track={track}
@@ -168,6 +177,18 @@ export default function Listening({ music, onRefreshMusic }) {
                         />
                       ))}
                     </div>
+                  </div>
+                )}
+
+                {hasMore && (
+                  <div className="mt-5 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAll(true)}
+                      className="focus-ring inline-flex items-center rounded-lg border border-border bg-surface/70 px-4 py-2 font-mono text-[11px] tracking-[0.04em] text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
+                    >
+                      Show {hiddenCount} more
+                    </button>
                   </div>
                 )}
               </motion.div>
