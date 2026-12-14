@@ -18,13 +18,60 @@ function formatPlayedAt(ts) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
+function isPlayedToday(track) {
+  if (track?.isLive) return true;
+  if (!Number.isFinite(track?.playedAt)) return false;
+  const played = new Date(track.playedAt);
+  const now = new Date();
+  return (
+    played.getFullYear() === now.getFullYear() &&
+    played.getMonth() === now.getMonth() &&
+    played.getDate() === now.getDate()
+  );
+}
+
 function trackHref(track) {
   if (track?.url) return track.url;
   return `https://music.youtube.com/search?q=${encodeURIComponent(`${track?.name || ''} ${track?.artist || ''}`.trim())}`;
 }
 
+function TrackRow({ track, index, reduced }) {
+  return (
+    <motion.a
+      href={trackHref(track)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="focus-ring group flex items-center gap-4 py-3 transition-colors hover:bg-surface-hover/40 sm:px-2"
+      initial={reduced ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={reduced ? { duration: 0 } : { duration: 0.28, delay: Math.min(index, 12) * 0.03, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-hover">
+        {track.art ? (
+          <img src={track.art} alt={track.album ? `${track.album} cover art` : ''} className="h-full w-full object-cover" loading="lazy" decoding="async" />
+        ) : null}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-text group-hover:text-text-secondary">{track.name}</p>
+        <p className="truncate font-mono text-[11px] text-text-muted">
+          {track.artist}
+          {track.album ? <span className="text-text-subtle"> · {track.album}</span> : null}
+        </p>
+      </div>
+      <div className="shrink-0 text-right">
+        <p className={track.isLive ? 'font-mono text-[10px] tracking-[0.04em] text-live uppercase' : 'font-mono text-[10px] tracking-[0.04em] text-text-subtle uppercase'}>
+          {track.isLive ? 'Now' : formatPlayedAt(track.playedAt)}
+        </p>
+      </div>
+    </motion.a>
+  );
+}
+
 export default function Listening({ music, onRefreshMusic }) {
   const tracks = Array.isArray(music?.recentTracks) ? music.recentTracks.filter((t) => t?.name) : [];
+  const todayTracks = tracks.filter(isPlayedToday);
+  const earlierTracks = tracks.filter((t) => !isPlayedToday(t));
+  const hasToday = todayTracks.length > 0;
   const statusUrl = '/api/music-status';
   const embedMarkdown = `![Now playing on ListenBrainz](${profile.siteUrl}/api/music-status)`;
   const reduced = useReducedMotion();
@@ -57,7 +104,16 @@ export default function Listening({ music, onRefreshMusic }) {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="section-label">History</p>
-              <h2 className="text-xl font-semibold tracking-tight text-text">Recent listens</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-text">
+                {hasToday ? "Today's listens" : 'Recent listens'}
+              </h2>
+              {tracks.length > 0 && (
+                <p className="mt-1 font-mono text-[11px] text-text-subtle">
+                  {hasToday
+                    ? `${todayTracks.length} track${todayTracks.length === 1 ? '' : 's'} today${earlierTracks.length > 0 ? ` · ${earlierTracks.length} earlier` : ''}`
+                    : `${tracks.length} recent track${tracks.length === 1 ? '' : 's'}`}
+                </p>
+              )}
             </div>
             <a
               href={profile.listenbrainz}
@@ -86,38 +142,34 @@ export default function Listening({ music, onRefreshMusic }) {
                 initial={reduced ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0 }}
-                className="mt-5 divide-y divide-border/70"
+                className="mt-5"
               >
-                {tracks.map((track, i) => (
-                  <motion.a
-                    key={`${track.recordingMbid || track.name}-${track.artist}-${track.playedAt ?? 'live'}-${i}`}
-                    href={trackHref(track)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="focus-ring group flex items-center gap-4 py-3 transition-colors hover:bg-surface-hover/40 sm:px-2"
-                    initial={reduced ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={reduced ? { duration: 0 } : { duration: 0.28, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-hover">
-                      {track.art ? (
-                        <img src={track.art} alt={track.album ? `${track.album} cover art` : ''} className="h-full w-full object-cover" loading="lazy" decoding="async" />
-                      ) : null}
+                <div className="divide-y divide-border/70">
+                  {(hasToday ? todayTracks : tracks).map((track, i) => (
+                    <TrackRow
+                      key={`${track.recordingMbid || track.name}-${track.artist}-${track.playedAt ?? 'live'}-${i}`}
+                      track={track}
+                      index={i}
+                      reduced={reduced}
+                    />
+                  ))}
+                </div>
+
+                {hasToday && earlierTracks.length > 0 && (
+                  <div className="mt-6">
+                    <p className="mb-2 font-mono text-[11px] tracking-[0.06em] text-text-subtle uppercase">Earlier</p>
+                    <div className="divide-y divide-border/70">
+                      {earlierTracks.map((track, i) => (
+                        <TrackRow
+                          key={`${track.recordingMbid || track.name}-${track.artist}-${track.playedAt ?? 'live'}-earlier-${i}`}
+                          track={track}
+                          index={i}
+                          reduced={reduced}
+                        />
+                      ))}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-text group-hover:text-text-secondary">{track.name}</p>
-                      <p className="truncate font-mono text-[11px] text-text-muted">
-                        {track.artist}
-                        {track.album ? <span className="text-text-subtle"> · {track.album}</span> : null}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className={track.isLive ? 'font-mono text-[10px] tracking-[0.04em] text-live uppercase' : 'font-mono text-[10px] tracking-[0.04em] text-text-subtle uppercase'}>
-                        {track.isLive ? 'Now' : formatPlayedAt(track.playedAt)}
-                      </p>
-                    </div>
-                  </motion.a>
-                ))}
+                  </div>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -147,7 +199,7 @@ export default function Listening({ music, onRefreshMusic }) {
               aria-label="Open Golden Mixtapes on YouTube Music"
             >
               <img
-                src="https://i.ytimg.com/pl_c/PLXd3ds-SIEMJfFfhlv2hpMwbzFwB3ambu/generated_thumbnail.jpg?sqp=CPXW7tgG-oaymwEUCKAEEKAEIABIWvqriqkDBBoCCAGi85f_AwYI5Yy72AY&rs=AMzJL3nXZhOI81ogSmBafJzkBOzbGsZQAw"
+                src="https://i.ytimg.com/pl_c/PLXd3ds-SIEMJfFfhlv2hpMwbzFwB3ambu/generated_thumbnail.jpg?sqp=CJ6j_tgG-oaymwEUCKAEEKAEIABIWvqriqkDBBoCCAGi85f_AwYI5Yy72AY&rs=AMzJL3kAwQrb5nhi4dc212P7FA89bw__0w"
                 alt="Golden Mixtapes playlist cover"
                 className="h-20 w-20 object-cover sm:h-24 sm:w-24"
                 loading="lazy"

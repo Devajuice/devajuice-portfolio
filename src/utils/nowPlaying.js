@@ -112,7 +112,7 @@ async function enrichTrack(track) {
 }
 
 export async function fetchNowPlaying({ limit = 5, force = false } = {}) {
-  const safeLimit = Number.isFinite(limit) ? Math.min(10, Math.max(1, limit)) : 5;
+  const safeLimit = Number.isFinite(limit) ? Math.min(50, Math.max(1, limit)) : 5;
   if (!force && _cache) {
     const ttl = _cache.isLive ? LIVE_TTL : RECENT_TTL;
     if (Date.now() - _cache.ts < ttl && _cache.limit >= safeLimit) return _cache.data;

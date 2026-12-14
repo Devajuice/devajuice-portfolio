@@ -284,9 +284,12 @@ await check('no secret env in client source', () => {
     throw new Error(`reads a secret from import.meta.env: ${offenders.join(', ')}`);
   }
   // The client must not call music providers directly.
-  const musicUtil = readFileSync(new URL('../src/utils/lastfm.js', import.meta.url), 'utf8');
-  if (musicUtil.includes('ws.audioscrobbler.com') || musicUtil.includes('api.listenbrainz.org')) {
-    throw new Error('src/utils/lastfm.js calls a music provider directly — go through /api/nowplaying');
+  const musicUtilPath = new URL('../src/utils/nowPlaying.js', import.meta.url);
+  const musicUtil = readFileSync(musicUtilPath, 'utf8');
+  const directProviderHost =
+    /(?:https?:)?\/\/(?:[^\s/"'`]+\.)?(?:ws\.audioscrobbler\.com|api\.listenbrainz\.org)(?=[/"'`\s]|$)/i;
+  if (directProviderHost.test(musicUtil)) {
+    throw new Error('src/utils/nowPlaying.js calls a music provider directly — go through /api/nowplaying');
   }
   return 'ok';
 });

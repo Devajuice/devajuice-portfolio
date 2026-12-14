@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchNowPlaying } from '../utils/nowPlaying';
 
+const RECENT_TRACK_LIMIT = 25;
+
 function hasTrack(data) {
   return Boolean(data && !data.error && data.name);
 }
@@ -10,7 +12,7 @@ export function useNowPlaying() {
 
   const refresh = useCallback(async () => {
     try {
-      const result = await fetchNowPlaying({ force: true });
+      const result = await fetchNowPlaying({ force: true, limit: RECENT_TRACK_LIMIT });
       setData((prev) => {
         if (result?.error && hasTrack(prev)) return { ...prev, isLive: false, stale: true };
         return result;
@@ -37,7 +39,7 @@ export function useNowPlaying() {
     async function load() {
       let nextDelay = 30000;
       try {
-        const result = await fetchNowPlaying();
+        const result = await fetchNowPlaying({ limit: RECENT_TRACK_LIMIT });
         if (!cancelled) {
           setData((prev) => {
             if (result?.error && hasTrack(prev)) return { ...prev, isLive: false, stale: true };

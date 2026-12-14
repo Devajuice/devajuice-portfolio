@@ -77,7 +77,7 @@ function mapTrack(listen, { isLive = false } = {}) {
 
 export default async function handler(req, res) {
   const rawLimit = Number.parseInt(req.query?.limit, 10);
-  const limit = Number.isFinite(rawLimit) ? Math.min(10, Math.max(1, rawLimit)) : 5;
+  const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 5;
 
   if (cache && Date.now() - cache.ts < CACHE_TTL_MS && (cache.limit ?? 0) >= limit) {
     res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
